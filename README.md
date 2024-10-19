@@ -4,10 +4,10 @@
 
 ## Requirements
 
-1. Shall have a 5V input
+1. Shall have a battery voltage input
 2. Shall have use a raspberry pi pico (RP2040) mcu
-3. Shall use screw terminals for 5V input
-4. Shall have power indication LEDs for 5V and 3.3V
+3. Shall use JST PH connector for battery input
+4. Shall have power indication LEDs
 5. Shall have an xbee slot (Not currently on breadboard prototype)
 6. Shall have a bootsel button (Not currently on breadboard prototype)
 7. Shall have at least 4 m3 size mounting holes
