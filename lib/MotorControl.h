@@ -4,10 +4,9 @@
 #define MOTOR_CONTROL_H
 
 #include <Arduino.h>
-#include "canFuncs.h"
-#include <stm32f4xx_hal_gpio.h>
+#include "canUtils.h"
 #include "SparkMax.h"
-#include "globals.h"
+#include <SPI.h>
 
 #define STAT_LED PB8
 
