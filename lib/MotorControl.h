@@ -4,6 +4,7 @@
 #define MOTOR_CONTROL_H
 
 #include <Arduino.h>
+#include "./Canfuncs/Canfunc.h"
 #include "canUtils.h"
 #include "SparkMax.h"
 #include <SPI.h>
@@ -25,6 +26,7 @@ class MotorControl
     protected:
         SparkMax **motorArr;
         int numMotors;
+        int STAT_LED = 2;
 };
 
 #endif
