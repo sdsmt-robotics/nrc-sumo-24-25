@@ -11,6 +11,8 @@ constexpr int echoGroupSize = 2;
 uint8_t echoPins[echoGroupSize] = { 12, 14 };
 constexpr int triggerPinCount = 3;
 uint8_t triggerPins[triggerPinCount] = { 15, 16, 17 };
+constexpr int analogColorPin = 34;
+constexpr int digitalColorPin = 35;
 
 constexpr int BAR_LENGTH = 100;
 
@@ -30,6 +32,8 @@ void setup() {
         filters[i].setFilter( LOWPASS, filterCutoffFreq, initialValue );
 
     pinMode(LED_BUILTIN, OUTPUT);
+    pinMode(digitalColorPin, INPUT);
+    pinMode(analogColorPin, INPUT);
     Serial.begin(115200);
 }
 
@@ -71,4 +75,11 @@ void loop() {
     }
 
     Serial.println();
+
+
+    Serial.print("Digital: ");
+    Serial.println(digitalRead(digitalColorPin));
+
+    Serial.print("Analog: ");
+    Serial.println(analogRead(analogColorPin));
 }
