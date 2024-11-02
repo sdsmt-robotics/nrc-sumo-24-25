@@ -4,6 +4,7 @@
 
 #include <Arduino.h>
 #include "HCSR04Manager.h"
+#include "ColorSensor.h"
 
 
 constexpr int echoCount = 6;
@@ -11,8 +12,10 @@ constexpr int echoGroupSize = 2;
 uint8_t echoPins[echoGroupSize] = { 12, 14 };
 constexpr int triggerPinCount = 3;
 uint8_t triggerPins[triggerPinCount] = { 15, 16, 17 };
+
 constexpr int analogColorPin = 34;
 constexpr int digitalColorPin = 35;
+ColorSensor colorSensor = ColorSensor(analogColorPin, digitalColorPin);
 
 constexpr int BAR_LENGTH = 100;
 
@@ -24,6 +27,7 @@ FilterOnePole filters[echoCount]; //lowpass filtering
 void setup() {
     //setup the manager
     manager.begin( triggerPins, echoPins );
+    colorSensor.Init();
 
     //create filters to smooth the output values (one for each echo)
     constexpr float filterCutoffFreq = 1;
@@ -32,8 +36,6 @@ void setup() {
         filters[i].setFilter( LOWPASS, filterCutoffFreq, initialValue );
 
     pinMode(LED_BUILTIN, OUTPUT);
-    pinMode(digitalColorPin, INPUT);
-    pinMode(analogColorPin, INPUT);
     Serial.begin(115200);
 }
 
@@ -78,8 +80,8 @@ void loop() {
 
 
     Serial.print("Digital: ");
-    Serial.println(digitalRead(digitalColorPin));
+    Serial.println(colorSensor.GetDigital());
 
     Serial.print("Analog: ");
-    Serial.println(analogRead(analogColorPin));
+    Serial.println(colorSensor.GetAnalog());
 }
