@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <SPI.h>
-// #include "../lib/TankDrive.h"
+#include "../lib/TankDrive.h"
 #include "../test/CAN_test.cpp"
 
 
@@ -24,11 +24,11 @@ void setup() {
 
 void loop() {
   // put your main code here, to run repeatedly:
-    // for (int i=0; i<1000; i++)
-    // {
-    //   motors.SetMotors(0, i, 0);
-    // }
-    CAN_loop();
+  // for (int i=0; i<1000; i++)
+  // {
+  //   motors.SetMotors(0, i, 0);
+  // }
+  CAN_loop();
 }
 
 // put function definitions here:
