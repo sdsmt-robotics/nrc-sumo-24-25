@@ -13,9 +13,10 @@ uint8_t echoPins[echoGroupSize] = { 12, 14 };
 constexpr int triggerPinCount = 3;
 uint8_t triggerPins[triggerPinCount] = { 15, 16, 17 };
 
-constexpr int analogColorPin = 34;
-constexpr int digitalColorPin = 35;
-ColorSensor colorSensor = ColorSensor(analogColorPin, digitalColorPin);
+constexpr int colorSensorPins[4] = {32,33,34,35};
+
+ColorSensor* colorSensors[4];
+
 
 constexpr int BAR_LENGTH = 100;
 
@@ -27,7 +28,15 @@ FilterOnePole filters[echoCount]; //lowpass filtering
 void setup() {
     //setup the manager
     manager.begin( triggerPins, echoPins );
-    colorSensor.Init();
+    for (size_t i = 0; i < 4; i++)
+    {
+        // Who is guy?
+        auto guy = ColorSensor(colorSensorPins[i]);
+        colorSensors[i] = &guy; 
+        colorSensors[i]->Init();
+    }
+    
+    
 
     //create filters to smooth the output values (one for each echo)
     constexpr float filterCutoffFreq = 1;
@@ -78,10 +87,18 @@ void loop() {
 
     Serial.println();
 
-
     Serial.print("Digital: ");
-    Serial.println(colorSensor.GetDigital());
-
+    for (size_t i = 0; i < 4; i++)
+    {
+        Serial.print(colorSensors[i]->GetDigital());
+        if (i < 3) Serial.print(", ");
+    }
+    Serial.println();
     Serial.print("Analog: ");
-    Serial.println(colorSensor.GetAnalog());
+    for (size_t i = 0; i < 4; i++)
+    {
+        Serial.print(colorSensors[i]->GetAnalog());
+        if (i < 3) Serial.print(", ");
+    }
+    Serial.println();
 }
