@@ -17,7 +17,7 @@ public:
     bool GetDigital();
 };
 
-ColorSensor::ColorSensor(int analogPin, int digitalPin = -1)
+ColorSensor::ColorSensor(int analogPin = -1, int digitalPin = -1)
 {
     this->analogPin = analogPin;
     this->digitalPin = digitalPin;

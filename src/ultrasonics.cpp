@@ -13,9 +13,10 @@ uint8_t echoPins[echoGroupSize] = { 12, 14 };
 constexpr int triggerPinCount = 3;
 uint8_t triggerPins[triggerPinCount] = { 15, 16, 17 };
 
-constexpr int colorSensorPins[4] = {32,33,34,35};
+constexpr int colorSensorCount = 4;
+constexpr int colorSensorPins[colorSensorCount] = {34,35,32,33};
 
-ColorSensor* colorSensors[4];
+ColorSensor colorSensors[colorSensorCount];
 
 
 constexpr int BAR_LENGTH = 100;
@@ -26,14 +27,15 @@ HCSR04Manager<triggerPinCount, echoCount> manager;
 FilterOnePole filters[echoCount]; //lowpass filtering
 
 void setup() {
+    Serial.begin(115200);
     //setup the manager
     manager.begin( triggerPins, echoPins );
-    for (size_t i = 0; i < 4; i++)
+    for (size_t i = 0; i < colorSensorCount; i++)
     {
         // Who is guy?
-        auto guy = ColorSensor(colorSensorPins[i]);
-        colorSensors[i] = &guy; 
-        colorSensors[i]->Init();
+        colorSensors[i] = ColorSensor(colorSensorPins[i]); 
+        colorSensors[i].Init();
+        Serial.println(colorSensorPins[i]);
     }
     
     
@@ -45,7 +47,7 @@ void setup() {
         filters[i].setFilter( LOWPASS, filterCutoffFreq, initialValue );
 
     pinMode(LED_BUILTIN, OUTPUT);
-    Serial.begin(115200);
+    
 }
 
 
@@ -88,17 +90,17 @@ void loop() {
     Serial.println();
 
     Serial.print("Digital: ");
-    for (size_t i = 0; i < 4; i++)
+    for (size_t i = 0; i < colorSensorCount; i++)
     {
-        Serial.print(colorSensors[i]->GetDigital());
-        if (i < 3) Serial.print(", ");
+        Serial.print(colorSensors[i].GetDigital());
+        if (i < colorSensorCount - 1) Serial.print(", ");
     }
     Serial.println();
     Serial.print("Analog: ");
-    for (size_t i = 0; i < 4; i++)
+    for (size_t i = 0; i < colorSensorCount; i++)
     {
-        Serial.print(colorSensors[i]->GetAnalog());
-        if (i < 3) Serial.print(", ");
+        Serial.print(colorSensors[i].GetAnalog());
+        if (i < colorSensorCount - 1) Serial.print(", ");
     }
     Serial.println();
 }
