@@ -24,48 +24,55 @@ SparkMax motor(MTR_CAN_ID);
 //TalonSrx motor(MTR_CAN_ID);
 
 //============SPI CAN Module============
-#include <mcp_can.h>
+// #include <mcp_can.h>
 
-#include "can-serial.h"
-#include "mcp2515_can.h"
-#include "mcp_can.h"
+// #include "can-serial.h"
+// #include "mcp2515_can.h"
+// #include "mcp_can.h"
+#include <Serial_CAN_Module.h>
+#include <HardwareSerial.h>
 
+#define can_tx 2
+#define can_rx 3
+
+
+Serial_CAN can;
 
 // CAN Bus pins
 #ifdef ESP32
     #define CAN_INT_PIN 9
     #define CAN_CS_PIN 5
 #else
+    #include <SoftwareSerial.h>
     #define CAN_INT_PIN 9
     #define CAN_CS_PIN 10
 #endif
 
-SPIClass canSPI(VSPI);
-mcp2515_can CAN(CAN_CS_PIN);
-int val = 0;
+// SPIClass canSPI(VSPI);
+float val = 0;
 bool up = true;
 
 // Initialization function for the CAN module.
-bool canInit(SPIClass *_spi) {
-    CAN.setSPI(_spi);
-
-    if (CAN.begin(CAN_1000KBPS, MCP_16MHz) != CAN_OK) { //! Make sure oscilator set to correct value!!!
-        return false;
-    }
-
+bool canInit() {
+    // Serial2.begin(9600);
+    #ifdef ESP32
+        can.begin(Serial2, 115200);
+    #else
+        can.begin(2,3,9600);
+    #endif
     return true;
 }
 
 // Sending function for the CAN module
 void canSend(unsigned long id, uint8_t ext, uint8_t rtrBit, uint8_t len, const uint8_t *dat) {
-    CAN.sendMsgBuf(id, ext, 0, len, dat, true);
+    can.send(id, ext, 0, len, dat);
 }
 
 // Receiving function for the CAN module
 unsigned canReceive(uint32_t *id, uint8_t *dat) {
     byte len = 0;
-    CAN.readMsgBuf(&len, dat);
-    *id = CAN.getCanId();
+    // CAN.readMsgBuf(&len, dat);
+    // *id = CAN.getCanId();
     return len;
 }
 
@@ -80,9 +87,9 @@ void CAN_setup() {
     Serial.flush();
     
     //set the baudrate and let it know we are using the 8MHz oscilator on the CAN module
-    if (!canInit(&canSPI)) {
+    if (!canInit()) {
         Serial.println("Failed to init CAN!");
-        while (!canInit(&canSPI)) {
+        while (!canInit()) {
             Serial.println("Failed to init CAN!");
         }
     }
@@ -106,10 +113,10 @@ void CAN_loop() {
     delay(50);
     FrcMotorController::sendKeepAlive();
     
-    if((val < 100) && up)
-        val++;
-    else if((val > -100) && !up)
-        val--;
+    if((val < 0.25) && up)
+        val+= 0.005;
+    else if((val > -0.25) && !up)
+        val-= 0.005;
     else
         up = !up;
 
