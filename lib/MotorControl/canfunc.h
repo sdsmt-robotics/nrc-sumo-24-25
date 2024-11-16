@@ -5,10 +5,10 @@
 #ifndef _CAN_FUNCS_H_
 #define _CAN_FUNCS_H_
 
-#include "mcp2515_can.h"
-#include "mcp_can.h"
+#include <Serial_CAN_Module.h>
+#include "SparkMax.h"
 
-bool canInit(SPIClass *_spi = &SPI);
+bool canInit();
 void canSend(unsigned long id, uint8_t ext, uint8_t rtrBit, uint8_t len, const uint8_t *dat);
 unsigned canReceive(uint32_t *id, uint8_t *dat);
 

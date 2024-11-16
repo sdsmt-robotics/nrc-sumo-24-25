@@ -4,7 +4,7 @@
 #define MOTOR_CONTROL_H
 
 #include <Arduino.h>
-// #include "canfunc.h"
+#include "canfunc.h"
 #include "SparkMax.h"
 #include <SPI.h>
 
