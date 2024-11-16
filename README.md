@@ -16,3 +16,7 @@
 9. Shall not be larger than 100x100x30 mm in size
 10. Shall have funny graphics on silkscreen
 11. Shall contain team logo on silkscreen
+
+
+## Description
+View the folder labled "Charts and Graphs" for the related math for determining power draw based off of current draw.
