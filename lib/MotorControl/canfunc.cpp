@@ -1,8 +1,8 @@
-#include "canFuncs.h"
+#include "canfunc.h"
 #include <SPI.h>
 #include "globals.h"
 
-SparkMax motor(MTR_CAN_ID);
+//SparkMax motor(MTR_CAN_ID);
 
 #define can_tx 2
 #define can_rx 3

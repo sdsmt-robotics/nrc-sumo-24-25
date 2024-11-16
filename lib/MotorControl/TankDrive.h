@@ -10,7 +10,7 @@ class TankDrive : public MotorControl
         TankDrive(int motors);
         using MotorControl::Init;
         using MotorControl::KeepAlive;
-        void SetMotors(float angle, float xvel, float yvel);
+        void SetMotors(float angle, float xvel, float yvel = 0);
         void SetMotorPower(int CAN_ID, double val);
         void SetMotorVelocity(int CAN_ID, double val);
 
