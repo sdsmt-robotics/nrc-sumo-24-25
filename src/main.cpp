@@ -2,15 +2,23 @@
 // #include <SPI.h>
 // #include "../lib/TankDrive.h"
 #include "../test/CAN_test.cpp"
+#include "KeyboardController.h"
 
 
 // put function declarations here:
-// TankDrive motors(4);
+//TankDrive motors(4);
+KeyboardController controller;
 
 
 
 void setup() {
   CAN_setup();
+
+  Serial.begin(115200);
+
+  // motors.Init();
+  controller.Init();
+
   // // put your setup code here, to run once:
   // if (!canInit())
   // {
@@ -28,7 +36,9 @@ void loop() {
   // {
   //   motors.SetMotors(0, i, 0);
   // }
-  CAN_loop();
+  // CAN_loop();
+  controller.Loop();
 }
 
 // put function definitions here:
+
