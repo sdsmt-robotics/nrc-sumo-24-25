@@ -13,22 +13,22 @@ void TankDrive::SetMotors(float omega, float xvel, float yvel)
 {
     float leftWheel = 0, rightWheel = 0;
 
-    if (omega<0)
+    if (omega<90)
     {
         leftWheel = (45-omega)/45;
         rightWheel = 1;
     }
-    else if (omega<90)
+    else if (omega<180)
     {
         leftWheel = -1;
         rightWheel = (135-omega)/45;
     }
-    else if (omega<180)
+    else if (omega<270)
     {
         leftWheel = (omega-225)/45;
         rightWheel = -1;
     }
-    else if (omega<270)
+    else 
     {
         leftWheel = 1;
         rightWheel = (omega-315)/45;
