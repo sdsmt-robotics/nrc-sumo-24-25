@@ -6,7 +6,7 @@
 
 
 // put function declarations here:
-//TankDrive motors(4);
+// TankDrive motors(4);
 KeyboardController controller;
 
 
@@ -16,6 +16,10 @@ void setup() {
 
   Serial.begin(115200);
 
+  while (!Serial) {}
+  
+  Serial.println("Serial Initailized!");
+  
   // motors.Init();
   controller.Init();
 
@@ -28,6 +32,9 @@ void setup() {
   // Serial.println("CAN BUS Shield Init OK!");
 
   // motors.Init();
+  // motors.SetMotorPower(1, 0.1);
+  // motors.SetMotorPower(3, 0.1);
+  // motors.SetMotorPower(4, 0.1);
 }
 
 void loop() {
@@ -37,6 +44,14 @@ void loop() {
   //   motors.SetMotors(0, i, 0);
   // }
   // CAN_loop();
+  // static int last = millis();
+  // if (millis() - last > 50)
+  // {
+  //   /* code */
+  //   motors.KeepAlive(); 
+  //   last = millis();
+  // }
+  
   controller.Loop();
 }
 

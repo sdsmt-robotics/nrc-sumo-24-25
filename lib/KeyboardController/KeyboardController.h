@@ -63,25 +63,25 @@ inline void KeyboardController::Loop()
         lastMotorCommand = millis();
     }
 
-    if (millis() - lastMotorCommand > 500)
-    {
-        if (vel > 0.05)
-        {
-            vel -= 0.05;
-            /* code */
-        }
-        else if (vel < -0.05)
-        {
-            vel += 0.05;
-        }
-        else 
-        {
-            vel = 0;
-        }
+    // if (millis() - lastMotorCommand > 500)
+    // {
+    //     if (vel > 0.05)
+    //     {
+    //         vel -= 0.05;
+    //         /* code */
+    //     }  
+    //     else if (vel < -0.05)
+    //     {
+    //         vel += 0.05;
+    //     }
+    //     else 
+    //     {
+    //         vel = 0;
+    //     }
         
-        angle = 0;
-        lastMotorCommand = millis();
-    }
+    //     angle = 0;
+    //     lastMotorCommand = millis();
+    // }
 
     float actualAngle = vel < 0 ? angle + 180 : angle;
     float actualVel = (vel > 1) ? 1 : ((vel < -1) ? -1 : vel);
@@ -122,9 +122,9 @@ inline void KeyboardController::Loop()
     
 
     
-    if (millis() - last > 50)
+    motors.KeepAlive();
+    if (millis() - last > 30)
     {
-        motors.KeepAlive();
 
         motors.SetMotors(actualAngle, actualVel);
         Serial.print("Set motors: ");

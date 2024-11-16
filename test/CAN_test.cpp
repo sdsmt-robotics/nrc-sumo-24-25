@@ -21,6 +21,7 @@
 // The motor we are controlling
 //! Uncomment the motor type with which you are interfacing.
 SparkMax motor(MTR_CAN_ID);
+SparkMax motor2(4);
 //TalonSrx motor(MTR_CAN_ID);
 
 //============SPI CAN Module============
@@ -102,6 +103,7 @@ void CAN_setup() {
     // Clear faults    
     Serial.println("Clearing faults...");
     motor.clearFaults();
+    motor2.clearFaults();
 
     Serial.println("Starting main loop.");
 }
@@ -124,6 +126,7 @@ void CAN_loop() {
     static unsigned long lastSend = millis();
     if (running && millis() - lastSend > 50) {
         motor.setPower(val);
+        motor2.setPower(val);
         Serial.print("set power: ");
         Serial.println(val);
         lastSend = millis();
