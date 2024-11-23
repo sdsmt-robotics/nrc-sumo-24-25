@@ -5,6 +5,7 @@
 #include <Arduino.h>
 #include "HCSR04Manager.h"
 #include "ColorSensor.h"
+#include <TFMPlus.h>
 
 
 constexpr int echoCount = 6;
