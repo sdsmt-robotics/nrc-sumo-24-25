@@ -7,7 +7,7 @@
 class TankDrive : public MotorControl
 {
     public:
-        TankDrive(int motors);
+        TankDrive(int frontLeftCanID = 1, int frontRightCanID = 2, int backLeftCanID = 3, int backRightCanID = 4);
         using MotorControl::Init;
         using MotorControl::KeepAlive;
         void SetMotors(float angle, float xvel, float yvel = 0);

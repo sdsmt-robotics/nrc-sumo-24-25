@@ -1,8 +1,12 @@
 #include "TankDrive.h"
 
-// FIXME: fix constructor
-TankDrive::TankDrive(int motors) : MotorControl(motors), motor1(1), motor2(2), motor3(3), motor4(4)
+TankDrive::TankDrive(int frontLeftCanID, int frontRightCanID, int backLeftCanID, int backRightCanID) : MotorControl(4), motor1(1), motor2(2), motor3(3), motor4(4)
 {
+    this.FRONT_LEFT = frontLeftCanID;
+    this.FRONT_RIGHT = frontRightCanID;
+    this.BACK_LEFT = backLeftCanID;
+    this.BACK_RIGHT = backRightCanID;
+
     motorArr[0] = &motor1;
     motorArr[1] = &motor2;
     motorArr[2] = &motor3;

@@ -9,14 +9,14 @@ private:
 
     TankDrive motors;
 public:
-    KeyboardController();
+    KeyboardController(int frontLeftCanID, int frontRightCanID, int backLeftCanID, int backRightCanID);
     ~KeyboardController() {}
 
     void Init();
     void Loop();
 };
 
-KeyboardController::KeyboardController() : motors(4)
+KeyboardController::KeyboardController(int frontLeftCanID, int frontRightCanID, int backLeftCanID, int backRightCanID) : motors(frontLeftCanID, frontRightCanID, backLeftCanID, backRightCanID)
 {
 }
 
