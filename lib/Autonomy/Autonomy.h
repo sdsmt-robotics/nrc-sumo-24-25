@@ -1,7 +1,10 @@
-#include "Arduino.h"
+#ifndef __AUTONOMY_H__
+#define __AUTONOMY_H__
 
-#ifndef __AUTONOMY__
-#define __AUTONOMY__
+#include "Arduino.h"
+#include "Lidar.h"
+#include "ColorSensor.h"
+#include "MotorControl.h"
 
 // Defines and config
 #define START_DELAY_MS 5000
@@ -18,12 +21,35 @@ enum State
     DEFEND
 };
 
+enum Side 
+{
+    NONE,
+    FRONT,
+    BACK,
+    LEFT,
+    RIGHT
+};
 
 class Autonomy
 {
 private:
     State state = START;
     State lastState = START;
+
+    Side activeSide = NONE;
+    Side lastSide = NONE;
+
+    Lidar *frontLeftLidar; 
+    Lidar *frontRightLidar;
+    Lidar *backLeftLidar; 
+    Lidar *backRightLidar;    
+              
+    ColorSensor *frontLeftColor; 
+    ColorSensor *frontRightColor;
+    ColorSensor *backLeftColor;
+    ColorSensor *backRightColor;
+
+    MotorControl *motorController;
 
     void start();
     void search();
@@ -34,7 +60,9 @@ public:
     Autonomy();
     ~Autonomy() {};
 
-    void Init();
+    void Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLeftLidar, Lidar *backRightLidar,
+              ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
+              MotorControl *motorController);
 
     void Loop();
 };
