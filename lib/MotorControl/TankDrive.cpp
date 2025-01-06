@@ -1,8 +1,12 @@
 #include "TankDrive.h"
 
-// FIXME: fix constructor
-TankDrive::TankDrive(int motors) : MotorControl(motors), motor1(1), motor2(2), motor3(3), motor4(4)
+TankDrive::TankDrive(int frontLeftCanID, int frontRightCanID, int backLeftCanID, int backRightCanID) : MotorControl(4), motor1(1), motor2(2), motor3(3), motor4(4)
 {
+    this->FRONT_LEFT = frontLeftCanID;
+    this->FRONT_RIGHT = frontRightCanID;
+    this->BACK_LEFT = backLeftCanID;
+    this->BACK_RIGHT = backRightCanID;
+
     motorArr[0] = &motor1;
     motorArr[1] = &motor2;
     motorArr[2] = &motor3;
@@ -12,6 +16,24 @@ TankDrive::TankDrive(int motors) : MotorControl(motors), motor1(1), motor2(2), m
 void TankDrive::SetMotors(float omega, float xvel, float yvel)
 {
     float leftWheel = 0, rightWheel = 0;
+
+    // If neg velocity switch angle 180 deg  
+    omega = xvel < 0 ? omega + 180 : omega;
+    
+    // Map velocity -1 to 1 then invert negative velocity
+    float actualVel = (xvel > 1) ? 1 : ((xvel < -1) ? -1 : xvel);
+    actualVel = actualVel < 0 ? -actualVel : actualVel;  
+
+    // Map omega back to 0-360
+    while (omega < 0)
+    {
+        omega += 360;
+    }
+    while (omega > 360)
+    {
+        omega -= 360;
+    }
+
 
     if (omega<90)
     {

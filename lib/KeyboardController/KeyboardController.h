@@ -9,14 +9,14 @@ private:
 
     TankDrive motors;
 public:
-    KeyboardController();
+    KeyboardController(int frontLeftCanID, int frontRightCanID, int backLeftCanID, int backRightCanID);
     ~KeyboardController() {}
 
     void Init();
     void Loop();
 };
 
-KeyboardController::KeyboardController() : motors(4)
+KeyboardController::KeyboardController(int frontLeftCanID, int frontRightCanID, int backLeftCanID, int backRightCanID) : motors(frontLeftCanID, frontRightCanID, backLeftCanID, backRightCanID)
 {
 }
 
@@ -27,17 +27,12 @@ inline void KeyboardController::Init()
 
 inline void KeyboardController::Loop()
 {
-    static int last = millis();
+    static unsigned long long last = millis();
     
-
-    static unsigned long long lastMotorCommand = millis();
     if (Serial.available())
     {        
         byte incomingByte = Serial.read();
         
-        // Serial.print(" I received:");
-        // Serial.println(incomingByte);
-
         switch (incomingByte)
         {
         case 'a':
@@ -60,79 +55,18 @@ inline void KeyboardController::Loop()
         default:
             break;
         }
-        lastMotorCommand = millis();
     }
 
-    // if (millis() - lastMotorCommand > 500)
-    // {
-    //     if (vel > 0.05)
-    //     {
-    //         vel -= 0.05;
-    //         /* code */
-    //     }  
-    //     else if (vel < -0.05)
-    //     {
-    //         vel += 0.05;
-    //     }
-    //     else 
-    //     {
-    //         vel = 0;
-    //     }
-        
-    //     angle = 0;
-    //     lastMotorCommand = millis();
-    // }
-
-    float actualAngle = vel < 0 ? angle + 180 : angle;
-    float actualVel = (vel > 1) ? 1 : ((vel < -1) ? -1 : vel);
-    actualVel = actualVel < 0 ? -actualVel : actualVel;  
-
-    while (actualAngle < 0)
-    {
-        actualAngle += 360;
-    }
-    while (actualAngle > 360)
-    {
-        actualAngle -= 360;
-    }
-    
-    if (vel )
-    {
-        /* code */
-    }
-    
-
-
-    if (actualAngle > 0 && actualAngle <= 90)
-    {
-          
-    }
-    else if (actualAngle > 90 && actualAngle <= 180)
-    {
-
-    }
-    else if (actualAngle > 180 && actualAngle <= 270)
-    {
-
-    }
-    else
-    {
-
-    }
-    
-
-    
     motors.KeepAlive();
     if (millis() - last > 30)
     {
 
-        motors.SetMotors(actualAngle, actualVel);
+        motors.SetMotors(angle, vel);
         Serial.print("Set motors: ");
-        Serial.print(actualAngle);
+        Serial.print(angle);
         Serial.print(", ");
-        Serial.println(actualVel);
+        Serial.println(angle);
 
         last = millis();
     }
-
 }

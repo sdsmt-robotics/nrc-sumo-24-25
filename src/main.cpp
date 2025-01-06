@@ -7,7 +7,7 @@
 
 // put function declarations here:
 // TankDrive motors(4);
-KeyboardController controller;
+KeyboardController controller(1, 4, 2, 3);
 
 
 
