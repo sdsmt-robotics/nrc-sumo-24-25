@@ -61,11 +61,11 @@ inline void KeyboardController::Loop()
     if (millis() - last > 30)
     {
 
-        motors.SetMotors(actualAngle, actualVel);
+        motors.SetMotors(angle, vel);
         Serial.print("Set motors: ");
-        Serial.print(actualAngle);
+        Serial.print(angle);
         Serial.print(", ");
-        Serial.println(actualVel);
+        Serial.println(angle);
 
         last = millis();
     }
