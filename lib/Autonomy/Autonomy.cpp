@@ -1,5 +1,10 @@
 #include "Autonomy.h"
 
+bool lidarGetsPing(Lidar *lidar)
+{
+    return lidar->ReadDistance() < MAX_LIDAR_DETECTION_RANGE;
+}
+
 Autonomy::Autonomy()
 {
 }
@@ -20,10 +25,15 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->backRightColor = backRightColor; 
 
     this->motorController = motorController;
+
+    Serial.println("Autonomy Init");
 }
 
 void Autonomy::Loop()
 {
+    Serial.print("Autonomy state: ");
+    Serial.println(state);
+
     switch (state)
     {
     case START:
@@ -285,9 +295,4 @@ void Autonomy::defend()
     {
         state = SEARCH;
     }
-}
-
-bool lidarGetsPing(Lidar *lidar)
-{
-    return lidar->ReadDistance() < MAX_LIDAR_DETECTION_RANGE;
 }

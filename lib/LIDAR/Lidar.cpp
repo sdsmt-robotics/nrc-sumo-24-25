@@ -18,6 +18,7 @@
  * Parameters can be entered directly (115200, 250, etc) but for
  * safety, they should be chosen from the library's defined lists.
  */
+#include "Lidar.h"
 #include <SoftwareSerial.h>
 #include <TFMPlus.h>  // Include TFMini Plus Library v1.5.0
 TFMPlus tfmP;         // Create a TFMini Plus object
@@ -36,45 +37,50 @@ TFMPlus tfmP;         // Create a TFMini Plus object
 
 //#include <SoftwareSerial.h>       
 //SoftwareSerial mySerial( 10, 11);   
-                                    
-void setup()
-{
-    Serial.begin( 115200);   // Intialize terminal serial port
-    delay(20);               // Give port time to initalize
-    
-    //SoftwareSerial serial2 = SoftwareSerial(2,3);
 
-    Serial2.begin( 115200);  // Initialize TFMPLus device serial port.
-    delay(20);               // Give port time to initalize
-    tfmP.begin( &Serial2);   // Initialize device library object and...
+
+Lidar::Lidar(int txPin, int rxPin) : txPin(txPin), rxPin(rxPin)
+{
+}
+
+void Lidar::Init()
+{
+    //Serial.begin( 115200);   // Intialize terminal serial port
+    //delay(20);               // Give port time to initalize
+    
+    SoftwareSerial softSerail = SoftwareSerial(rxPin, txPin);
+
+    //Serial2.begin( 115200);  // Initialize TFMPLus device serial port.
+    //delay(20);               // Give port time to initalize
+    tfmP.begin(&softSerail);   // Initialize device library object and...
                              // pass device serial port to the object.
     // Send some example commands to the TFMini-Plus
     // - - Perform a system reset - - - - - - - - - - -
-    Serial.println( "Soft reset: ");
-    if( tfmP.sendCommand( SOFT_RESET, 0))
+    //Serial.println( "Soft reset: ");
+    if(tfmP.sendCommand(SOFT_RESET, 0))
     {
-        Serial.println( "passed.");
+    //    Serial.println( "passed.");
     }
-    else tfmP.printReply();
+    //else tfmP.printReply();
   
     delay(500);  // added to allow the System Rest enough time to complete
 
   // - - Display the firmware version - - - - - - - - -
-    Serial.println( "Firmware version: ");
-    if( tfmP.sendCommand( GET_FIRMWARE_VERSION, 0))
-    {
-        Serial.print(  tfmP.version[ 0]); // print three single numbers
-        Serial.print(  tfmP.version[ 1]); // each separated by a dot
-        Serial.println(  tfmP.version[ 2]);
-    }
-    else tfmP.printReply();
+    //Serial.println( "Firmware version: ");
+    //if( tfmP.sendCommand( GET_FIRMWARE_VERSION, 0))
+    //{
+    //    Serial.print(  tfmP.version[ 0]); // print three single numbers
+    //    Serial.print(  tfmP.version[ 1]); // each separated by a dot
+    //    Serial.println(  tfmP.version[ 2]);
+    //}
+    //else tfmP.printReply();
     // - - Set the data frame-rate to 20Hz - - - - - - - -
-    Serial.println( "Data-Frame rate: ");
-    if( tfmP.sendCommand( SET_FRAME_RATE, FRAME_20))
+    //Serial.println( "Data-Frame rate: ");
+    if(tfmP.sendCommand(SET_FRAME_RATE, FRAME_20))
     {
-        Serial.println(  FRAME_20);
+    //    Serial.println(  FRAME_20);
     }
-    else tfmP.printReply();
+    //else tfmP.printReply();
     // - - - - - - - - - - - - - - - - - - - - - - - -
 
 /*  // - - - - - - - - - - - - - - - - - - - - - - - -  
@@ -103,27 +109,28 @@ void setup()
   delay(500);            // And wait for half a second.
 }
 
-// Initialize variables
-int16_t tfDist = 0;    // Distance to object in centimeters
-int16_t tfFlux = 0;    // Strength or quality of return signal
-int16_t tfTemp = 0;    // Internal temperature of Lidar sensor chip
-
 // Use the 'getData' function to pass back device data.
-void loop()
-{
-    delay(250);   // Loop delay to match the 20Hz data frame rate
 
-    if( tfmP.getData( tfDist, tfFlux, tfTemp)) // Get data from the device.
+
+int Lidar::ReadDistance()
+{
+ 
+
+
+    //delay(250);   // Loop delay to match the 20Hz data frame rate
+
+    if(tfmP.getData(tfDist, tfFlux, tfTemp)) // Get data from the device.
     {
-      Serial.print("Dist: ");
-      Serial.println( tfDist);   // display distance,
-      Serial.print("Flux: ");
-      Serial.println( tfFlux);   // display signal strength/quality,
-      Serial.println( "");                   // end-of-line.
+        //Serial.print("Dist: ");
+        //Serial.println( tfDist);   // display distance,
+        //Serial.print("Flux: ");
+        //Serial.println( tfFlux);   // display signal strength/quality,
+        //Serial.println( "");                   // end-of-line.
+        return tfDist;
     }
     else                  // If the command fails...
     {
-      Serial.println("no");  // display the error and HEX dataa
+        //Serial.println("no");  // display the error and HEX dataa
+        return -1;
     }
 }
-//LIMIT THE RANGE TO LIKE 2.5 METERS OR SOMETHING LIKE THAT
