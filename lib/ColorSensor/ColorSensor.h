@@ -17,7 +17,7 @@ public:
     bool GetDigital();
 };
 
-ColorSensor::ColorSensor(int analogPin, int digitalPin)
+ColorSensor::ColorSensor(int analogPin = -1, int digitalPin = -1)
 {
     this->analogPin = analogPin;
     this->digitalPin = digitalPin;
@@ -25,8 +25,14 @@ ColorSensor::ColorSensor(int analogPin, int digitalPin)
 
 inline void ColorSensor::Init()
 {
-    pinMode(digitalPin, INPUT);
-    pinMode(analogPin, INPUT);
+    if (digitalPin >= 0 )
+    {
+        pinMode(digitalPin, INPUT);
+    }
+    if (analogPin >= 0)
+    {
+        pinMode(analogPin, INPUT);
+    }
 }
 
 inline int ColorSensor::GetAnalog()
@@ -37,7 +43,9 @@ inline int ColorSensor::GetAnalog()
 
 inline bool ColorSensor::GetDigital()
 {
-    if (digitalPin == -1) return false;
+    if (digitalPin == -1) {
+        return GetAnalog() > 2700;
+    }
     return digitalRead(digitalPin);
 }
 #endif
