@@ -25,8 +25,6 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->backRightColor = backRightColor; 
 
     this->motorController = motorController;
-
-    Serial.println("Autonomy Init");
 }
 
 void Autonomy::Loop()
