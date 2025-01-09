@@ -18,10 +18,8 @@
  * Parameters can be entered directly (115200, 250, etc) but for
  * safety, they should be chosen from the library's defined lists.
  */
-#include "Lidar.h"
-#include <SoftwareSerial.h>
-#include <TFMPlus.h>  // Include TFMini Plus Library v1.5.0
-TFMPlus tfmP;         // Create a TFMini Plus object
+#include "Lidar.h"  // Include TFMini Plus Library v1.5.0
+         // Create a TFMini Plus object
 
   // Modified to support Intel based Arduino
                       // devices such as the Galileo. Download from:
@@ -39,31 +37,31 @@ TFMPlus tfmP;         // Create a TFMini Plus object
 //SoftwareSerial mySerial( 10, 11);   
 
 
-Lidar::Lidar(int txPin, int rxPin) : txPin(txPin), rxPin(rxPin)
+Lidar::Lidar()
 {
 }
 
-void Lidar::Init()
+void Lidar::Init(int txPin, int rxPin)
 {
     //Serial.begin( 115200);   // Intialize terminal serial port
     //delay(20);               // Give port time to initalize
     
-    SoftwareSerial softSerail = SoftwareSerial(4, 5);
+    SoftwareSerial softSerail = SoftwareSerial(rxPin, txPin);
 
-    //Serial1.begin( 115200);  // Initialize TFMPLus device serial port.
+    softSerail.begin( 115200);  // Initialize TFMPLus device serial port.
     delay(20);               // Give port time to initalize
     tfmP.begin(&softSerail);   // Initialize device library object and...
                              // pass device serial port to the object.
     // Send some example commands to the TFMini-Plus
     // - - Perform a system reset - - - - - - - - - - -
-    Serial.println( "Soft reset: ");
-    if(tfmP.sendCommand(SOFT_RESET, 0))
-    {
-        Serial.println( "passed.");
-    }
-    else tfmP.printReply();
+    // Serial.println( "Soft reset: ");
+    // if(tfmP.sendCommand(SOFT_RESET, 0))
+    // {
+    //     Serial.println( "passed.");
+    // }
+    // else tfmP.printReply();
   
-    delay(500);  // added to allow the System Rest enough time to complete
+    // delay(500);  // added to allow the System Rest enough time to complete
 
   // - - Display the firmware version - - - - - - - - -
     //Serial.println( "Firmware version: ");
@@ -75,12 +73,12 @@ void Lidar::Init()
     //}
     //else tfmP.printReply();
     // - - Set the data frame-rate to 20Hz - - - - - - - -
-    Serial.println( "Data-Frame rate: ");
-    if(tfmP.sendCommand(SET_FRAME_RATE, FRAME_20))
-    {
-        Serial.println(  FRAME_20);
-    }
-    else tfmP.printReply();
+    //Serial.println( "Data-Frame rate: ");
+    //if(tfmP.sendCommand(SET_FRAME_RATE, FRAME_20))
+    //{
+    //    Serial.println(  FRAME_20);
+    //}
+    //else tfmP.printReply();
     // - - - - - - - - - - - - - - - - - - - - - - - -
 
 /*  // - - - - - - - - - - - - - - - - - - - - - - - -  
@@ -106,7 +104,13 @@ void Lidar::Init()
     // - - - - - - - - - - - - - - - - - - - - - - - -    
 */
 
-  delay(500);            // And wait for half a second.
+  //delay(500);            // And wait for half a second.
+}
+void Lidar::Init(HardwareSerial &serial)
+{
+    serial.begin(115200);
+    delay(20);               // Give port time to initalize
+    tfmP.begin(&serial);   
 }
 
 // Use the 'getData' function to pass back device data.
@@ -114,9 +118,6 @@ void Lidar::Init()
 
 int Lidar::ReadDistance()
 {
- 
-
-
     //delay(250);   // Loop delay to match the 20Hz data frame rate
 
     if(tfmP.getData(tfDist, tfFlux, tfTemp)) // Get data from the device.
@@ -126,12 +127,14 @@ int Lidar::ReadDistance()
         //Serial.print("Flux: ");
         //Serial.println( tfFlux);   // display signal strength/quality,
         //Serial.println( "");                   // end-of-line.
-        return tfDist;
+        lastVal = tfDist;
+        //return tfDist;
     }
     else                  // If the command fails...
     {
-        tfmP.printReply();
+        //tfmP.printReply();
         //Serial.println("no");  // display the error and HEX dataa
-        return -1;
+        //return -1;
     }
+    return lastVal;
 }

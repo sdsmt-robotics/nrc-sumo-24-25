@@ -57,10 +57,10 @@ void TankDrive::SetMotors(float omega, float xvel, float yvel)
     }
 
 
-    SetMotorPower(FRONT_LEFT, leftWheel*xvel);
+    SetMotorPower(FRONT_LEFT, leftWheel*xvel*-1);
     SetMotorPower(FRONT_RIGHT, rightWheel*xvel);
 
-    SetMotorPower(BACK_LEFT, leftWheel*xvel);
+    SetMotorPower(BACK_LEFT, leftWheel*xvel*-1);
     SetMotorPower(BACK_RIGHT, rightWheel*xvel);
 
 }

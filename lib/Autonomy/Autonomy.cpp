@@ -2,7 +2,12 @@
 
 bool lidarGetsPing(Lidar &lidar)
 {
-    return lidar.ReadDistance() < MAX_LIDAR_DETECTION_RANGE;
+    int dist = lidar.ReadDistance();
+    if (dist < 0)
+    {
+        return false;
+    }
+    return dist < MAX_LIDAR_DETECTION_RANGE;
 }
 
 Autonomy::Autonomy()
@@ -114,9 +119,6 @@ void Autonomy::start()
         Serial.println("1");
         said1 = true;
     }
-    
-
-    motorController->SetMotors(0, 0.1, 0);
 
     // Change state logic
     if (elapsedMilis > START_DELAY_MS)
@@ -149,14 +151,13 @@ void Autonomy::search()
     // State logic (always run)
     activeSide = NONE;
 
-
-    Serial.println("Getting Lidars");
-    bool flTrip = lidarGetsPing(*frontLeftLidar);
-    bool frTrip = lidarGetsPing(*frontRightLidar);
-    bool blTrip = lidarGetsPing(*backLeftLidar);
+    // TODO MTK: Lidar that gets checked first has wierd delay issues. Yay integration
+    bool flTrip = false; //lidarGetsPing(*frontLeftLidar);
+    bool frTrip = false; //lidarGetsPing(*frontRightLidar);
     bool brTrip = lidarGetsPing(*backRightLidar);
-    Serial.println("Got Lidars");
+    bool blTrip = lidarGetsPing(*backLeftLidar);
     
+    // TODO MTK: IF both lidars drop at the same time it stops motors???
     if (flTrip || frTrip)
     {
         activeSide = FRONT;
@@ -204,15 +205,15 @@ void Autonomy::search()
     // Drive robot in appropriate direction
     if (lastSide == LEFT)
     {
-        motorController->SetMotors(90, 0.1, 0);
+        setMotorsWithCooldown(-90, 0.1);
     }
     else if (lastSide == RIGHT)
     {
-        motorController->SetMotors(-90, 0.1, 0);
+        setMotorsWithCooldown(90, 0.1);
     }
     else
     {
-        motorController->StopAll();
+        setMotorsWithCooldown(0, 0);
     }
     
     
@@ -281,18 +282,18 @@ void Autonomy::attack()
     }
 
     // State logic (always run)
-    bool flTrip = lidarGetsPing(*frontLeftLidar);
-    bool frTrip = lidarGetsPing(*frontRightLidar);
+    bool flTrip = false;//lidarGetsPing(*frontLeftLidar);
+    bool frTrip = false;//lidarGetsPing(*frontRightLidar);
     bool blTrip = lidarGetsPing(*backLeftLidar);
     bool brTrip = lidarGetsPing(*backRightLidar);
 
     if (activeSide == FRONT)
     {
-        motorController->SetMotors(0, 0.1, 0);
+        setMotorsWithCooldown(0, 0.1);
     }
     else if (activeSide == BACK)
     {
-        motorController->SetMotors(180, 0.1, 0);
+        setMotorsWithCooldown(180, 0.1);
     }
 
     // Change state logic
@@ -333,5 +334,14 @@ void Autonomy::defend()
     if (false)
     {
         state = SEARCH;
+    }
+}
+
+void Autonomy::setMotorsWithCooldown(float omega, float vel, float yvel)
+{
+    static long long int lastUpdate = millis();
+    if (millis() - lastUpdate > MOTOR_UPDATE_INTERVAL)
+    {
+        motorController->SetMotors(omega, vel, 0);
     }
 }

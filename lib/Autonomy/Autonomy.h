@@ -8,9 +8,9 @@
 
 // Defines and config
 #define START_DELAY_MS 5000
-#define MAX_LIDAR_DETECTION_RANGE 100 // Note 244 (cm) => ~ 8 ft => arena size
+#define MAX_LIDAR_DETECTION_RANGE 70 // Note 244 (cm) => ~ 8 ft => arena size
 #define LINE_DETECTION_THRESHOLD 500 // Note range is from 0 to (1024?)
-
+#define MOTOR_UPDATE_INTERVAL 150
 
 enum State
 {
@@ -56,6 +56,7 @@ private:
     void lineAvoid();
     void attack();
     void defend();
+    void setMotorsWithCooldown(float omega, float vel, float yvel = 0);
 public:
     Autonomy();
     ~Autonomy() {};
