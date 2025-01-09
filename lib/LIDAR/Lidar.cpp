@@ -48,20 +48,20 @@ void Lidar::Init()
     //Serial.begin( 115200);   // Intialize terminal serial port
     //delay(20);               // Give port time to initalize
     
-    SoftwareSerial softSerail = SoftwareSerial(rxPin, txPin);
+    SoftwareSerial softSerail = SoftwareSerial(4, 5);
 
-    //Serial2.begin( 115200);  // Initialize TFMPLus device serial port.
-    //delay(20);               // Give port time to initalize
+    //Serial1.begin( 115200);  // Initialize TFMPLus device serial port.
+    delay(20);               // Give port time to initalize
     tfmP.begin(&softSerail);   // Initialize device library object and...
                              // pass device serial port to the object.
     // Send some example commands to the TFMini-Plus
     // - - Perform a system reset - - - - - - - - - - -
-    //Serial.println( "Soft reset: ");
+    Serial.println( "Soft reset: ");
     if(tfmP.sendCommand(SOFT_RESET, 0))
     {
-    //    Serial.println( "passed.");
+        Serial.println( "passed.");
     }
-    //else tfmP.printReply();
+    else tfmP.printReply();
   
     delay(500);  // added to allow the System Rest enough time to complete
 
@@ -75,12 +75,12 @@ void Lidar::Init()
     //}
     //else tfmP.printReply();
     // - - Set the data frame-rate to 20Hz - - - - - - - -
-    //Serial.println( "Data-Frame rate: ");
+    Serial.println( "Data-Frame rate: ");
     if(tfmP.sendCommand(SET_FRAME_RATE, FRAME_20))
     {
-    //    Serial.println(  FRAME_20);
+        Serial.println(  FRAME_20);
     }
-    //else tfmP.printReply();
+    else tfmP.printReply();
     // - - - - - - - - - - - - - - - - - - - - - - - -
 
 /*  // - - - - - - - - - - - - - - - - - - - - - - - -  
@@ -130,6 +130,7 @@ int Lidar::ReadDistance()
     }
     else                  // If the command fails...
     {
+        tfmP.printReply();
         //Serial.println("no");  // display the error and HEX dataa
         return -1;
     }

@@ -1,8 +1,8 @@
 #include "Autonomy.h"
 
-bool lidarGetsPing(Lidar *lidar)
+bool lidarGetsPing(Lidar &lidar)
 {
-    return lidar->ReadDistance() < MAX_LIDAR_DETECTION_RANGE;
+    return lidar.ReadDistance() < MAX_LIDAR_DETECTION_RANGE;
 }
 
 Autonomy::Autonomy()
@@ -29,8 +29,11 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
 
 void Autonomy::Loop()
 {
-    Serial.print("Autonomy state: ");
-    Serial.println(state);
+    if (lastState != state)
+    {
+        Serial.print("Autonomy state: ");
+        Serial.println(state);
+    }
 
     switch (state)
     {
@@ -86,6 +89,35 @@ void Autonomy::start()
     static int startMilis = millis();
     int elapsedMilis = millis() - startMilis;
 
+    static bool said4 = false;
+    static bool said3 = false;
+    static bool said2 = false;
+    static bool said1 = false;
+
+    if (elapsedMilis > 1000 && !said4)
+    {
+        Serial.println("4");
+        said4 = true;
+    }
+    if (elapsedMilis > 2000 && !said3)
+    {
+        Serial.println("3");
+        said3 = true;
+    }
+    if (elapsedMilis > 3000 && !said2)
+    {
+        Serial.println("2");
+        said2 = true;
+    }
+    if (elapsedMilis > 4000 && !said1)
+    {
+        Serial.println("1");
+        said1 = true;
+    }
+    
+
+    motorController->SetMotors(0, 0.1, 0);
+
     // Change state logic
     if (elapsedMilis > START_DELAY_MS)
     {
@@ -117,10 +149,13 @@ void Autonomy::search()
     // State logic (always run)
     activeSide = NONE;
 
-    bool flTrip = lidarGetsPing(frontLeftLidar);
-    bool frTrip = lidarGetsPing(frontRightLidar);
-    bool blTrip = lidarGetsPing(backLeftLidar);
-    bool brTrip = lidarGetsPing(backRightLidar);
+
+    Serial.println("Getting Lidars");
+    bool flTrip = lidarGetsPing(*frontLeftLidar);
+    bool frTrip = lidarGetsPing(*frontRightLidar);
+    bool blTrip = lidarGetsPing(*backLeftLidar);
+    bool brTrip = lidarGetsPing(*backRightLidar);
+    Serial.println("Got Lidars");
     
     if (flTrip || frTrip)
     {
@@ -128,14 +163,17 @@ void Autonomy::search()
 
         if (frTrip && flTrip)
         {
+            Serial.println("Front Tripped");
             lastSide = NONE;
         }
         else if (frTrip)
-        {
+        {   
+            Serial.println("Front Right Tripped");
             lastSide = RIGHT;
         }
         else if (flTrip)
         {
+            Serial.println("Front Left Tripped");
             lastSide = LEFT;
         }
         
@@ -146,16 +184,19 @@ void Autonomy::search()
 
         if (brTrip && blTrip)
         {
+            Serial.println("Back Tripped");
             lastSide = NONE;
         }
         else if (blTrip)
         {
             // Flipped since other side
+            Serial.println("Back Left Tripped");
             lastSide = RIGHT;
         }
         else if (brTrip)
         {
             // Flipped since other side
+            Serial.println("Back Right Tripped");
             lastSide = LEFT;
         }
     }
@@ -240,10 +281,10 @@ void Autonomy::attack()
     }
 
     // State logic (always run)
-    bool flTrip = lidarGetsPing(frontLeftLidar);
-    bool frTrip = lidarGetsPing(frontRightLidar);
-    bool blTrip = lidarGetsPing(backLeftLidar);
-    bool brTrip = lidarGetsPing(backRightLidar);
+    bool flTrip = lidarGetsPing(*frontLeftLidar);
+    bool frTrip = lidarGetsPing(*frontRightLidar);
+    bool blTrip = lidarGetsPing(*backLeftLidar);
+    bool brTrip = lidarGetsPing(*backRightLidar);
 
     if (activeSide == FRONT)
     {

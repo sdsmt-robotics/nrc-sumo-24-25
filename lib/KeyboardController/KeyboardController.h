@@ -65,7 +65,7 @@ inline void KeyboardController::Loop()
         Serial.print("Set motors: ");
         Serial.print(angle);
         Serial.print(", ");
-        Serial.println(angle);
+        Serial.println(vel);
 
         last = millis();
     }
