@@ -29,6 +29,11 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->backLeftColor = backLeftColor;
     this->backRightColor = backRightColor; 
 
+    this->frontLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+    this->frontRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+    this->backLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+    this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+
     this->motorController = motorController;
 }
 
@@ -156,6 +161,9 @@ void Autonomy::search()
     bool frTrip = false; //lidarGetsPing(*frontRightLidar);
     bool brTrip = lidarGetsPing(*backRightLidar);
     bool blTrip = lidarGetsPing(*backLeftLidar);
+
+    bool colorSensorDetects = frontRightColor->GetDigital() || frontLeftColor->GetDigital() || 
+                              backRightColor->GetDigital() || backLeftColor->GetDigital();
     
     // TODO MTK: IF both lidars drop at the same time it stops motors???
     if (flTrip || frTrip)
@@ -222,7 +230,7 @@ void Autonomy::search()
     {
         state = ATTACK;
     }
-    else if (false) // TODO MTK - Impliment logic for switching to this mode
+    else if (colorSensorDetects) // TODO MTK - Impliment logic for switching to this mode
     {
         state = LINE_AVOID;
     }
@@ -249,15 +257,25 @@ void Autonomy::lineAvoid()
     }
 
     // State logic (always run)
-
-    // Change state logic
-    if (false)
+    bool fr = frontRightColor->GetDigital();
+    bool fl = frontLeftColor->GetDigital();
+    bool br = backRightColor->GetDigital();
+    bool bl = backLeftColor->GetDigital();
+    
+    if (fr||fl)
     {
-        state = ATTACK;
+        setMotorsWithCooldown(0, 0.1);
     }
-    else if (false)
+    if (br||bl)
     {
-        state = LINE_AVOID;
+        setMotorsWithCooldown(0, -0.1);
+    }
+
+    // TODO MTK: This should probably only switch back after driving some distance from the line?
+    // Change state logic
+    if (!(fr||fl||br||bl))
+    {
+        state = SEARCH;
     }
 }
 

@@ -18,6 +18,11 @@ void ColorSensor::Init()
     }
 }
 
+void ColorSensor::SetSensitivity(int sensitivity)
+{
+    this->sensitivity = sensitivity;
+}
+
 int ColorSensor::GetAnalog()
 {
     if (analogPin == -1) return -1;
@@ -27,7 +32,7 @@ int ColorSensor::GetAnalog()
 bool ColorSensor::GetDigital()
 {
     if (digitalPin == -1) {
-        return GetAnalog() > 2700;
+        return GetAnalog() > sensitivity;
     }
     return digitalRead(digitalPin);
 }
