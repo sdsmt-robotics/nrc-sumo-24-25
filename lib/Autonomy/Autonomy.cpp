@@ -272,6 +272,7 @@ void Autonomy::lineAvoid()
     }
 
     // TODO MTK: This should probably only switch back after driving some distance from the line?
+    // TODO MTK: This probably has issues if pushed from the side into the line? Maybe not though bcs hex shape?
     // Change state logic
     if (!(fr||fl||br||bl))
     {
