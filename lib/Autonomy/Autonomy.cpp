@@ -1,6 +1,6 @@
 #include "Autonomy.h"
 
-bool lidarGetsPing(Lidar &lidar)
+bool lidarLessThanDist(Lidar &lidar)  
 {
     int dist = lidar.ReadDistance();
     if (dist < 0)
@@ -9,6 +9,49 @@ bool lidarGetsPing(Lidar &lidar)
     }
     return dist < MAX_LIDAR_DETECTION_RANGE;
 }
+
+bool averageLessThanDist(Average<AVERAGE_SIZE> &average)
+{
+    int dist = average.GetAvg();
+    if (dist < 0)
+    {
+        return false;
+    }
+    return dist < MAX_LIDAR_DETECTION_RANGE;
+}
+
+bool Autonomy::lidarGetsPing(Corner corner)
+{
+    if (useAverage)
+    {
+        switch (corner)
+        {
+        case FL:
+            return averageLessThanDist(*frontLeftLidarA);
+        case FR:
+            return averageLessThanDist(*frontRightLidarA);
+        case BL:
+            return averageLessThanDist(*backLeftLidarA);
+        case BR:
+            return averageLessThanDist(*backRightLidarA);
+        }
+    }
+    else
+    {
+        switch (corner)
+        {
+        case FL:
+            return lidarLessThanDist(*frontLeftLidar);
+        case FR:
+            return lidarLessThanDist(*frontRightLidar);
+        case BL:
+            return lidarLessThanDist(*backLeftLidar);
+        case BR:
+            return lidarLessThanDist(*backRightLidar);
+        }
+    }
+}
+
 
 Autonomy::Autonomy()
 {
@@ -37,12 +80,35 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->motorController = motorController;
 }
 
+void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar, ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, MotorControl *motorController)
+{
+    // Inject sensors
+    useAverage = true;
+    this->frontLeftLidarA = frontLeftLidar;
+    this->frontRightLidarA = frontRightLidar;
+    this->backLeftLidarA = backLeftLidar;
+    this->backRightLidarA = backRightLidar;
+
+    this->frontLeftColor = frontLeftColor;
+    this->frontRightColor = frontRightColor;
+    this->backLeftColor = backLeftColor;
+    this->backRightColor = backRightColor; 
+
+    this->frontLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+    this->frontRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+    this->backLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+    this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+
+    this->motorController = motorController;
+}
+
 void Autonomy::Loop()
 {
     if (lastState != state)
     {
         Serial.print("Autonomy state: ");
         Serial.println(state);
+        lastState = state;
     }
 
     switch (state)
@@ -157,10 +223,10 @@ void Autonomy::search()
     activeSide = NONE;
 
     // TODO MTK: Lidar that gets checked first has wierd delay issues. Yay integration
-    bool flTrip = false; //lidarGetsPing(*frontLeftLidar);
-    bool frTrip = false; //lidarGetsPing(*frontRightLidar);
-    bool brTrip = lidarGetsPing(*backRightLidar);
-    bool blTrip = lidarGetsPing(*backLeftLidar);
+    bool flTrip = lidarGetsPing(FL);
+    bool frTrip = lidarGetsPing(FR);
+    bool brTrip = false; //lidarGetsPing(BR);
+    bool blTrip = false; //lidarGetsPing(BL);
 
     bool colorSensorDetects = frontRightColor->GetDigital() || frontLeftColor->GetDigital() || 
                               backRightColor->GetDigital() || backLeftColor->GetDigital();
@@ -301,10 +367,10 @@ void Autonomy::attack()
     }
 
     // State logic (always run)
-    bool flTrip = false;//lidarGetsPing(*frontLeftLidar);
-    bool frTrip = false;//lidarGetsPing(*frontRightLidar);
-    bool blTrip = lidarGetsPing(*backLeftLidar);
-    bool brTrip = lidarGetsPing(*backRightLidar);
+    bool flTrip = false;//lidarGetsPing(FL);
+    bool frTrip = false;//lidarGetsPing(FR);
+    bool blTrip = lidarGetsPing(BL);
+    bool brTrip = lidarGetsPing(BR);
 
     if (activeSide == FRONT)
     {

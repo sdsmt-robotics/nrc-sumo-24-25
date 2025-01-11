@@ -2,6 +2,7 @@
 #include "Lidar.h"
 #include "ColorSensor.h"
 #include "MotorControl.h"
+#include "Average.h"
 
 #ifndef __AUTONOMY_H__
 #define __AUTONOMY_H__
@@ -11,6 +12,7 @@
 #define MAX_LIDAR_DETECTION_RANGE 70 // Note 244 (cm) => ~ 8 ft => arena size
 #define LINE_DETECTION_THRESHOLD 2700 // Note range is from 0 to (1024?)
 #define MOTOR_UPDATE_INTERVAL 150
+#define AVERAGE_SIZE 30
 
 enum State
 {
@@ -30,6 +32,14 @@ enum Side
     RIGHT
 };
 
+enum Corner
+{
+    FR,
+    FL,
+    BR,
+    BL
+};
+
 class Autonomy
 {
 private:
@@ -42,7 +52,13 @@ private:
     Lidar *frontLeftLidar; 
     Lidar *frontRightLidar;
     Lidar *backLeftLidar; 
-    Lidar *backRightLidar;    
+    Lidar *backRightLidar; 
+
+    bool useAverage = false;
+    Average<AVERAGE_SIZE> *frontLeftLidarA; 
+    Average<AVERAGE_SIZE> *frontRightLidarA;
+    Average<AVERAGE_SIZE> *backLeftLidarA; 
+    Average<AVERAGE_SIZE> *backRightLidarA;    
               
     ColorSensor *frontLeftColor; 
     ColorSensor *frontRightColor;
@@ -57,11 +73,16 @@ private:
     void attack();
     void defend();
     void setMotorsWithCooldown(float omega, float vel, float yvel = 0);
+    bool lidarGetsPing(Corner corner);
 public:
     Autonomy();
     ~Autonomy() {};
 
     void Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLeftLidar, Lidar *backRightLidar,
+              ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
+              MotorControl *motorController);
+
+    void Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
               MotorControl *motorController);
 

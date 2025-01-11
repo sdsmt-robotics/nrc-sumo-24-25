@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "Autonomy.h"
+//#include "Average.h"
 //#include "Lidar.h"
 //#include "ColorSensor.h"
 #include "../test/CAN_test.cpp"
@@ -8,10 +9,16 @@
 
 Autonomy controller;
 
-Lidar frLidar;
-Lidar flLidar;
-Lidar blLidar;
-Lidar brLidar;
+//Lidar frLidar;
+//Lidar flLidar;
+//Lidar blLidar;
+//Lidar brLidar;
+
+Average<AVERAGE_SIZE> frAverage;
+Average<AVERAGE_SIZE> flAverage;
+Average<AVERAGE_SIZE> brAverage;
+Average<AVERAGE_SIZE> blAverage;
+
 
 ColorSensor frColor(A0);
 ColorSensor flColor(A1);
@@ -32,8 +39,8 @@ void setup() {
 
   //frLidar.Init();
   //flLidar.Init(Serial3);
-  brLidar.Init(Serial3);
-  blLidar.Init(Serial2);
+  //brLidar.Init(Serial3);
+  //blLidar.Init(Serial2);
 
   Serial.println("Lidars Initailized!");
 
@@ -52,32 +59,36 @@ void setup() {
   Serial.println("Motors Initailized!");
 
 
-  controller.Init(&flLidar, &frLidar, &blLidar, &brLidar,
+  controller.Init(&flAverage, &frAverage, &blAverage, &brAverage,
                   &flColor, &frColor, &blColor, &brColor,
                   &motors);
 
   Serial.println("Autonomy Init");
+
+  pinMode(A4, INPUT);
+  pinMode(A5, INPUT);
 }
 
 void loop() {
   static long long int last = millis();
   if (millis() - last > 100)
   {
-    //motors.SetMotors(0, 0.1);
     last = millis();
     motors.KeepAlive(); 
   }
 
-  // static long long int lidarLast = millis()-25;
-  // if (millis() - lidarLast > 50)
-  // {
-  //   lidarLast = millis();
-  //   Serial.print(blLidar.ReadDistance());
-  //   Serial.print(" ");
-  //   Serial.print(brLidar.ReadDistance());
-  //   Serial.print(" ");
-  //   Serial.println(flLidar.ReadDistance());
-  // }
+  static long long int lidarLast = millis();
+  if (millis() - lidarLast > 50)
+  {
+    int frVal = analogRead(A4);
+    frVal = frVal > 720 ? 720 : frVal;
+    frAverage.AddNumber(map(frVal, 0, 720, 0, 255));
+
+    
+    int flVal = analogRead(A5);
+    flVal = flVal > 720 ? 720 : flVal;
+    flAverage.AddNumber(map(flVal, 0, 720, 0, 255));
+  }
   
   
 

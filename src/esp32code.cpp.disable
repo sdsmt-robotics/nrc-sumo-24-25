@@ -1,0 +1,47 @@
+#include <Arduino.h>
+#include "Lidar.h"
+
+#define R_OUT_PIN 32
+#define L_OUT_PIN 33
+
+Lidar rLidar;
+Lidar lLidar;
+
+void setup() {
+  // Serial.begin(115200);
+
+  // while (!Serial) {}
+  
+  // Serial.println("Serial Initailized!");
+  
+  rLidar.Init(Serial);
+  lLidar.Init(Serial2);
+
+
+  //Serial.println("Lidars Initailized!");
+
+  pinMode(R_OUT_PIN, OUTPUT);
+  pinMode(L_OUT_PIN, OUTPUT);
+  analogWriteFrequency(0x40000);
+}
+
+void loop() {
+  static long long int lidarLast = millis();
+  if (millis() - lidarLast > 50)
+  {
+    lidarLast = millis();
+
+    int lVal = lLidar.ReadDistance();
+    lVal = lVal >= 255 ? 255 : lVal;
+
+    int rVal = rLidar.ReadDistance();
+    rVal = rVal >= 255 ? 255 : rVal;
+    // Serial.print(lVal);
+    // Serial.print(" (");
+    // Serial.print(lVal);
+    // Serial.println(")");
+
+    analogWrite(L_OUT_PIN, lVal); 
+    analogWrite(R_OUT_PIN, rVal); 
+  }
+}

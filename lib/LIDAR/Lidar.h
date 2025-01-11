@@ -2,10 +2,11 @@
 #define __LIDAR_H__
 
 #include <Arduino.h>
+#ifndef ESP32
 #include <SoftwareSerial.h>
+#endif
 #include <TFMPlus.h>
 
-// TODO: Make this class
 class Lidar
 {
 private:   
@@ -18,14 +19,18 @@ private:
     
     int lastVal = -1;
 
+#ifndef ESP32
     // Software serial pins
     int txPin = -1;
     int rxPin = -1;
+#endif
 public:
     Lidar();
     ~Lidar() {};
 
+#ifndef ESP32
     void Init(int txPin, int rxPin);
+#endif
     void Init(HardwareSerial &serial);
     int ReadDistance();
 };

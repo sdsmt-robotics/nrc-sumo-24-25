@@ -41,6 +41,7 @@ Lidar::Lidar()
 {
 }
 
+#ifndef ESP32
 void Lidar::Init(int txPin, int rxPin)
 {
     //Serial.begin( 115200);   // Intialize terminal serial port
@@ -106,6 +107,7 @@ void Lidar::Init(int txPin, int rxPin)
 
   //delay(500);            // And wait for half a second.
 }
+#endif
 void Lidar::Init(HardwareSerial &serial)
 {
     serial.begin(115200);
@@ -128,7 +130,7 @@ int Lidar::ReadDistance()
         //Serial.println( tfFlux);   // display signal strength/quality,
         //Serial.println( "");                   // end-of-line.
         lastVal = tfDist;
-        //return tfDist;
+        return tfDist;
     }
     else                  // If the command fails...
     {
