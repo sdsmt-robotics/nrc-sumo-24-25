@@ -5,7 +5,8 @@
 #ifndef ESP32
 #include <SoftwareSerial.h>
 #endif
-#include <TFMPlus.h>
+//#include <TFMPlus.h>
+#include "TFMini.h"
 
 class Lidar
 {
@@ -15,7 +16,7 @@ private:
     int16_t tfFlux = 0;    // Strength or quality of return signal
     int16_t tfTemp = 0;    // Internal temperature of Lidar sensor chip
     
-    TFMPlus tfmP;
+    TFMini tfmP;
     
     int lastVal = -1;
 

@@ -367,10 +367,10 @@ void Autonomy::attack()
     }
 
     // State logic (always run)
-    bool flTrip = false;//lidarGetsPing(FL);
-    bool frTrip = false;//lidarGetsPing(FR);
-    bool blTrip = lidarGetsPing(BL);
-    bool brTrip = lidarGetsPing(BR);
+    bool flTrip = lidarGetsPing(FL);
+    bool frTrip = lidarGetsPing(FR);
+    bool blTrip = false;//lidarGetsPing(BL);
+    bool brTrip = false;//lidarGetsPing(BR);
 
     if (activeSide == FRONT)
     {
