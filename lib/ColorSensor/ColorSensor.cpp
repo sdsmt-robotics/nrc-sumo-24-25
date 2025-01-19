@@ -11,7 +11,7 @@ void ColorSensor::Init()
     if (digitalPin >= 0 )
     {
         pinMode(digitalPin, INPUT);
-    }
+    } 
     if (analogPin >= 0)
     {
         pinMode(analogPin, INPUT);

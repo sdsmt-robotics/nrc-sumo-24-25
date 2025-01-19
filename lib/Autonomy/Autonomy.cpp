@@ -225,8 +225,8 @@ void Autonomy::search()
     // TODO MTK: Lidar that gets checked first has wierd delay issues. Yay integration
     bool flTrip = lidarGetsPing(FL);
     bool frTrip = lidarGetsPing(FR);
-    bool brTrip = false; //lidarGetsPing(BR);
-    bool blTrip = false; //lidarGetsPing(BL);
+    bool brTrip = lidarGetsPing(BR);
+    bool blTrip = lidarGetsPing(BL);
 
     bool colorSensorDetects = frontRightColor->GetDigital() || frontLeftColor->GetDigital() || 
                               backRightColor->GetDigital() || backLeftColor->GetDigital();
@@ -369,8 +369,8 @@ void Autonomy::attack()
     // State logic (always run)
     bool flTrip = lidarGetsPing(FL);
     bool frTrip = lidarGetsPing(FR);
-    bool blTrip = false;//lidarGetsPing(BL);
-    bool brTrip = false;//lidarGetsPing(BR);
+    bool blTrip = lidarGetsPing(BL);
+    bool brTrip = lidarGetsPing(BR);
 
     if (activeSide == FRONT)
     {
