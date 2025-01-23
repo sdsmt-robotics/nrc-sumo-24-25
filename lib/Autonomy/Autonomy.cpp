@@ -292,13 +292,13 @@ void Autonomy::search()
     
     
     // Change state logic
-    if (lastSide == NONE && activeSide != NONE)
-    {
-        state = ATTACK;
-    }
-    else if (colorSensorDetects) // TODO MTK - Impliment logic for switching to this mode
+    if (colorSensorDetects)
     {
         state = LINE_AVOID;
+    }
+    else if (lastSide == NONE && activeSide != NONE)
+    {
+        state = ATTACK;
     }
 }
 
@@ -330,12 +330,15 @@ void Autonomy::lineAvoid()
     
     if (fr||fl)
     {
-        setMotorsWithCooldown(0, 0.1);
+        Serial.println("Front Color");
+        setMotorsWithCooldown(0, -0.1);
     }
     if (br||bl)
     {
-        setMotorsWithCooldown(0, -0.1);
+        Serial.println("Back Color");
+        setMotorsWithCooldown(0, 0.1);
     }
+    // setMotorsWithCooldown(0, 0);
 
     // TODO MTK: This should probably only switch back after driving some distance from the line?
     // TODO MTK: This probably has issues if pushed from the side into the line? Maybe not though bcs hex shape?

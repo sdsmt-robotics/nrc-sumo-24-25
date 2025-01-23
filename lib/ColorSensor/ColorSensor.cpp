@@ -8,7 +8,7 @@ ColorSensor::ColorSensor(int analogPin, int digitalPin)
 
 void ColorSensor::Init()
 {
-    if (digitalPin >= 0 )
+    if (digitalPin >= 0)
     {
         pinMode(digitalPin, INPUT);
     } 
@@ -32,7 +32,7 @@ int ColorSensor::GetAnalog()
 bool ColorSensor::GetDigital()
 {
     if (digitalPin == -1) {
-        return GetAnalog() > sensitivity;
+        return GetAnalog() < sensitivity;
     }
     return digitalRead(digitalPin);
 }

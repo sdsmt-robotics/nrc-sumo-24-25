@@ -88,6 +88,9 @@ void loop() {
     last = millis();
     motors.KeepAlive(); 
     //motors.SetMotors(0, 0.1);
+    
+    // Serial.println(flColor.GetDigital());
+    // Serial.println(frColor.GetDigital());
   }
 
   // static long long int lidarLast = millis();
@@ -118,4 +121,5 @@ void loop() {
     lastController = millis();
     controller.Loop();
   }
+
 }
