@@ -3,6 +3,9 @@
 #include "ColorSensor.h"
 #include "MotorControl.h"
 #include "Average.h"
+#include <Adafruit_Sensor.h>
+#include <Adafruit_BNO055.h>
+#include <utility/imumaths.h>
 
 #ifndef __AUTONOMY_H__
 #define __AUTONOMY_H__
@@ -67,6 +70,9 @@ private:
 
     MotorControl *motorController;
 
+    sensors_event_t imu_event;
+    Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28, &Wire);
+
     void start();
     void search();
     void lineAvoid();
@@ -74,9 +80,11 @@ private:
     void defend();
     void setMotorsWithCooldown(float omega, float vel, float yvel = 0);
     bool lidarGetsPing(Corner corner);
+    bool imuSetPos();
 public:
     Autonomy();
     ~Autonomy() {};
+    float pos_x, pos_y, pos_z;
 
     void Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLeftLidar, Lidar *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
