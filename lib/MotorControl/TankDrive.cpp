@@ -21,8 +21,8 @@ void TankDrive::SetMotors(float omega, float xvel, float yvel)
     omega = xvel < 0 ? omega + 180 : omega;
     
     // Map velocity -1 to 1 then invert negative velocity
-    float actualVel = (xvel > 1) ? 1 : ((xvel < -1) ? -1 : xvel);
-    actualVel = actualVel < 0 ? -actualVel : actualVel;  
+    xvel = (xvel > 1) ? 1 : ((xvel < -1) ? -1 : xvel);
+    xvel = xvel < 0 ? -xvel : xvel;  
 
     // Map omega back to 0-360
     while (omega < 0)
@@ -57,10 +57,10 @@ void TankDrive::SetMotors(float omega, float xvel, float yvel)
     }
 
 
-    SetMotorPower(FRONT_LEFT, leftWheel*xvel);
+    SetMotorPower(FRONT_LEFT, leftWheel*xvel*-1);
     SetMotorPower(FRONT_RIGHT, rightWheel*xvel);
 
-    SetMotorPower(BACK_LEFT, leftWheel*xvel);
+    SetMotorPower(BACK_LEFT, leftWheel*xvel*-1);
     SetMotorPower(BACK_RIGHT, rightWheel*xvel);
 
 }

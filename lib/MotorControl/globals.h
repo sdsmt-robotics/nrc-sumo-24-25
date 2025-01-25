@@ -19,8 +19,8 @@
     #define BL_PIVOT_SENSOR_PIN 26
 #else
     // CAN Bus pins
-    #define CAN_INT_PIN PB0
-    #define CAN_CS_PIN PB1
+    #define CAN_INT_PIN 9
+    #define CAN_CS_PIN 8
 
     // Pivot sensor pins
     #define FL_PIVOT_SENSOR_PIN A0
