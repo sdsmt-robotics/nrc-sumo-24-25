@@ -1,3 +1,5 @@
+#ifndef __AVERAGE_H__
+#define __AVERAGE_H__
 
 template<int size>
 class Average
@@ -60,3 +62,5 @@ inline int Average<size>::GetAvg()
 
 template <int size>
 inline Average<size>::~Average(){}
+
+#endif
