@@ -23,18 +23,18 @@ bool averageLessThanDist(Average<AVERAGE_SIZE> &average)
 
 bool Autonomy::imuSetPos(){
 
-    bno.getEvent(&imu_event);
+    bno.getEvent(&imu_event, Adafruit_BNO055::VECTOR_GYROSCOPE);
 
     /* Display the floating point data */
     Serial.print("X: ");
-    Serial.print(imu_event.orientation.x, 4);
-    pos_x = imu_event.orientation.x;
+    Serial.print(imu_event.gyro.x, 4);
+    pos_x = imu_event.gyro.x;
     Serial.print("\tY: ");
-    Serial.print(this->imu_event.orientation.y, 4);
-    pos_y = imu_event.orientation.y;
+    Serial.print(this->imu_event.gyro.y, 4);
+    pos_y = imu_event.gyro.y;
     Serial.print("\tZ: ");
-    Serial.print(this->imu_event.orientation.z, 4);
-    pos_z = imu_event.orientation.z;
+    Serial.print(this->imu_event.gyro.z, 4);
+    pos_z = imu_event.gyro.z;
     Serial.println("");
 
     return true;
