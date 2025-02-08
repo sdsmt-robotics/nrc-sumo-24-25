@@ -20,6 +20,26 @@ bool averageLessThanDist(Average<AVERAGE_SIZE> &average)
     return dist < MAX_LIDAR_DETECTION_RANGE;
 }
 
+
+bool Autonomy::imuSetPos(){
+
+    bno.getEvent(&imu_event, Adafruit_BNO055::VECTOR_GYROSCOPE);
+
+    /* Display the floating point data */
+    Serial.print("X: ");
+    Serial.print(imu_event.gyro.x, 4);
+    pos_x = imu_event.gyro.x;
+    Serial.print("\tY: ");
+    Serial.print(this->imu_event.gyro.y, 4);
+    pos_y = imu_event.gyro.y;
+    Serial.print("\tZ: ");
+    Serial.print(this->imu_event.gyro.z, 4);
+    pos_z = imu_event.gyro.z;
+    Serial.println("");
+
+    return true;
+}
+
 bool Autonomy::lidarGetsPing(Corner corner)
 {
     if (useAverage)
@@ -78,6 +98,25 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
 
     this->motorController = motorController;
+
+    if(!this->bno.begin()){
+        Serial.println("Umm... no BNO055 detected... bummer");
+        delay(1000);
+    }
+    this->bno.setExtCrystalUse(true);
+
+    sensor_t sensor;
+    this->bno.getSensor(&sensor);
+    Serial.println("------------------------------------");
+    Serial.print  ("Sensor:       "); Serial.println(sensor.name);
+    Serial.print  ("Driver Ver:   "); Serial.println(sensor.version);
+    Serial.print  ("Unique ID:    "); Serial.println(sensor.sensor_id);
+    Serial.print  ("Max Value:    "); Serial.print(sensor.max_value); Serial.println(" xxx");
+    Serial.print  ("Min Value:    "); Serial.print(sensor.min_value); Serial.println(" xxx");
+    Serial.print  ("Resolution:   "); Serial.print(sensor.resolution); Serial.println(" xxx");
+    Serial.println("------------------------------------");
+    Serial.println("");
+    delay(500);
 }
 
 void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar, ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, MotorControl *motorController)
@@ -300,6 +339,8 @@ void Autonomy::search()
     {
         state = ATTACK;
     }
+    
+    imuSetPos();
 }
 
 void Autonomy::lineAvoid()
@@ -394,6 +435,8 @@ void Autonomy::attack()
         activeSide = NONE;
         state = SEARCH;
     }
+
+    imuSetPos();
 }
 
 void Autonomy::defend()
