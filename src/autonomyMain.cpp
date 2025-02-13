@@ -35,6 +35,8 @@ ColorSensor flColor(A1);
 ColorSensor brColor(A2);
 ColorSensor blColor(A3);
 
+IMU imu;
+
 TankDrive motors(1, 4, 2, 3);
 
 void setup() {
@@ -63,6 +65,10 @@ void setup() {
 
     Serial.println("Color Sensors Initailized!");
 
+    imu.Init();
+
+    Serial.println("IMU Initialized!");
+
     canInit();
     motors.Init();
     motors.StopAll();
@@ -75,8 +81,8 @@ void setup() {
     //                                &motors);
 
     controller.Init(&flLidar, &frLidar, &blLidar, &brLidar,
-                                 &flColor, &frColor, &blColor, &brColor,
-                                 &motors);
+                    &flColor, &frColor, &blColor, &brColor,
+                    &imu, &motors);
 
     Serial.println("Autonomy Init");
 }
@@ -121,5 +127,4 @@ void loop() {
         lastController = millis();
         controller.Loop();
     }
-
 }
