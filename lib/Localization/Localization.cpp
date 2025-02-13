@@ -1,12 +1,16 @@
 #include "Localization.h"
 
 
-Localization::Localization(ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor)
+Localization::Localization(ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, IMU *imu, Optical *optical)
 {
     this->frontLeftColor = frontLeftColor;
     this->frontRightColor = frontRightColor;
     this->backLeftColor = backLeftColor;
     this->backRightColor = backRightColor; 
+    
+    this->imu = imu;
+
+    this->optical = optical;
 }
 
 void Localization::Init()
@@ -23,8 +27,9 @@ void Localization::Reset()
 
 void Localization::Loop()
 {
-    double xdif = 0;
-    double ydif = 0;
+    OpticalData posDif = optical->GetData();
+    double xdif = posDif.deltaX;
+    double ydif = posDif.deltaY;
 
     XYZ orientation = imu->GetOrientation();
     double rotation = orientation.z;
