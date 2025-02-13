@@ -1,0 +1,26 @@
+#include <Arduino.h>
+#include "ColorSensor.h"
+
+ColorSensor color(12);
+
+void setup() {
+  Serial.begin(115200);
+
+  while (!Serial) {}
+  
+  Serial.println("Serial Initailized!");
+  color.Init();
+  color.SetSensitivity(400);
+  Serial.println("Color Sensor Initailized!");
+  pinMode(18, OUTPUT);
+}
+
+void loop() {
+  
+  Serial.print(color.GetDigital());
+  Serial.print(", (");
+  Serial.print(color.GetAnalog());
+  Serial.println(")");
+
+  digitalWrite(18, color.GetDigital());
+}
