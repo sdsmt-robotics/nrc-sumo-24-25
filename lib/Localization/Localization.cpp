@@ -26,7 +26,8 @@ void Localization::Loop()
     double xdif = 0;
     double ydif = 0;
 
-    double rotation = 0;
+    XYZ orientation = imu->GetOrientation();
+    double rotation = orientation.z;
 
     x += (xdif * cos(rotation)) + (ydif * sin(rotation));
     y += (xdif * sin(rotation)) + (ydif * cos(rotation));
