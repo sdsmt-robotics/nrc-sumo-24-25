@@ -4,6 +4,7 @@
 //#include "Lidar.h"
 #include "ColorSensor.h"
 #include "TankDrive.h"
+#include "Localization.h"
 
 #ifdef DUE
 RingBuffer rx_buffer5;
@@ -37,6 +38,10 @@ ColorSensor blColor(A3);
 
 IMU imu;
 
+Optical optical;
+
+Localization localization;
+
 TankDrive motors(1, 4, 2, 3);
 
 void setup() {
@@ -68,6 +73,14 @@ void setup() {
     imu.Init();
 
     Serial.println("IMU Initialized!");
+
+    optical.Init(SPI);
+
+    Serial.println("Optical Sensor Initialized!");
+
+    localization.Init(&flColor, &frColor, &blColor, &brColor, &imu, &optical);
+
+    Serial.println("Locailzation Initialized!");
 
     canInit();
     motors.Init();

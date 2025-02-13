@@ -24,10 +24,10 @@ public:
     double x;
     double y;
 
-    Localization(ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, IMU *imu, Optical *optical);
+    Localization();
     ~Localization() {};
 
-    void Init();
+    void Init(ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, IMU *imu, Optical *optical);
     void Reset();
     void Loop();
 };
