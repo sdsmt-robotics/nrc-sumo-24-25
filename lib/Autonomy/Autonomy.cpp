@@ -385,6 +385,11 @@ void Autonomy::attack()
     bool blTrip = lidarGetsPing(BL);
     bool brTrip = lidarGetsPing(BR);
 
+    
+    bool colorSensorDetects = frontRightColor->GetDigital() || frontLeftColor->GetDigital() || 
+                              backRightColor->GetDigital() || backLeftColor->GetDigital();
+    
+
     if (activeSide == FRONT)
     {
         setMotorsWithCooldown(0, 0.1);
@@ -398,6 +403,10 @@ void Autonomy::attack()
     if (false)
     {
         state = DEFEND;
+    }
+    else if (colorSensorDetects)
+    {
+        state = LINE_AVOID;
     }
     else if (!((blTrip && brTrip) || (frTrip && flTrip)))
     {
