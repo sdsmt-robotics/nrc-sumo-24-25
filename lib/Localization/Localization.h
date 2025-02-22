@@ -23,6 +23,7 @@ public:
     // Note this is 4 ft in cm
     double x;
     double y;
+    double omega;
 
     Localization();
     ~Localization() {};

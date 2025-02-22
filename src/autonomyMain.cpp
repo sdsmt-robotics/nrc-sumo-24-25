@@ -95,7 +95,7 @@ void setup() {
 
     controller.Init(&flLidar, &frLidar, &blLidar, &brLidar,
                     &flColor, &frColor, &blColor, &brColor,
-                    &imu, &motors);
+                    &motors, &localization);
 
     Serial.println("Autonomy Init");
 }

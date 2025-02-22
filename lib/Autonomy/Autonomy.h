@@ -4,6 +4,7 @@
 #include "MotorControl.h"
 #include "Average.h"
 #include "IMU.h"
+#include "Localization.h"
 
 #ifndef __AUTONOMY_H__
 #define __AUTONOMY_H__
@@ -66,10 +67,9 @@ private:
     ColorSensor *backLeftColor;
     ColorSensor *backRightColor;
 
-    IMU *imu;
-
     MotorControl *motorController;
 
+    Localization *localization;
 
     void start();
     void search();
@@ -78,17 +78,21 @@ private:
     void defend();
     void setMotorsWithCooldown(float omega, float vel, float yvel = 0);
     bool lidarGetsPing(Corner corner);
+    void setLidarMaxRanges();
+
+    double backLidarRange = 4*FOOT;
+    double frontLidarRange = 4*FOOT;
 public:
     Autonomy();
     ~Autonomy() {};
 
     void Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLeftLidar, Lidar *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
-              IMU *imu, MotorControl *motorController);
+              MotorControl *motorController, Localization *localization);
 
     void Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
-              IMU *imu, MotorControl *motorController);
+              MotorControl *motorController, Localization *localization);
 
     void Loop();
 };

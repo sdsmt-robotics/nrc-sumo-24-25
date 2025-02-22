@@ -1,23 +1,23 @@
 #include "Autonomy.h"
 
-bool lidarLessThanDist(Lidar &lidar)  
+bool lidarLessThanDist(Lidar &lidar, double distance)  
 {
     int dist = lidar.ReadDistance();
     if (dist < 0)
     {
         return false;
     }
-    return dist < MAX_LIDAR_DETECTION_RANGE;
+    return dist < distance;
 }
 
-bool averageLessThanDist(Average<AVERAGE_SIZE> &average)
+bool averageLessThanDist(Average<AVERAGE_SIZE> &average, double distance)
 {
     int dist = average.GetAvg();
     if (dist < 0)
     {
         return false;
     }
-    return dist < MAX_LIDAR_DETECTION_RANGE;
+    return dist < distance;
 }
 
 
@@ -29,13 +29,13 @@ bool Autonomy::lidarGetsPing(Corner corner)
         switch (corner)
         {
         case FL:
-            return averageLessThanDist(*frontLeftLidarA);
+            return averageLessThanDist(*frontLeftLidarA, frontLidarRange);
         case FR:
-            return averageLessThanDist(*frontRightLidarA);
+            return averageLessThanDist(*frontRightLidarA, frontLidarRange);
         case BL:
-            return averageLessThanDist(*backLeftLidarA);
+            return averageLessThanDist(*backLeftLidarA, backLidarRange);
         case BR:
-            return averageLessThanDist(*backRightLidarA);
+            return averageLessThanDist(*backRightLidarA, backLidarRange);
         }
     }
     else
@@ -43,17 +43,46 @@ bool Autonomy::lidarGetsPing(Corner corner)
         switch (corner)
         {
         case FL:
-            return lidarLessThanDist(*frontLeftLidar);
+            return lidarLessThanDist(*frontLeftLidar, frontLidarRange);
         case FR:
-            return lidarLessThanDist(*frontRightLidar);
+            return lidarLessThanDist(*frontRightLidar, frontLidarRange);
         case BL:
-            return lidarLessThanDist(*backLeftLidar);
+            return lidarLessThanDist(*backLeftLidar, backLidarRange);
         case BR:
-            return lidarLessThanDist(*backRightLidar);
+            return lidarLessThanDist(*backRightLidar, backLidarRange);
         }
     }
 }
 
+
+#define LO localization->omega
+#define LX localization->x
+#define LY localization->y
+#define F8 FOOT*8
+void Autonomy::setLidarMaxRanges()
+{
+    if (LO < 90)
+    {
+        frontLidarRange = min((F8-LY)/cos(LO), (LX)/sin(LO));
+        backLidarRange  = min((LY)/cos(LO), (F8-LX)/sin(LO));
+    }
+    else if (LO < 180)
+    {
+        frontLidarRange = min((LX)/cos(LO-90), (F8-LY)/sin(LO-90));
+        backLidarRange  = min((F8-LX)/cos(LO-90), (LY)/sin(LO-90));
+    }
+    else if (LO < 270)
+    {
+        frontLidarRange = min((LY)/cos(LO-180), (F8-LX)/sin(LO-180));
+        backLidarRange  = min((F8-LY)/cos(LO-180), (LX)/sin(LO-180));
+    }
+    else
+    {
+        frontLidarRange = min((F8-LX)/cos(LO-270), (LY)/sin(LO-270));
+        backLidarRange  = min((LX)/cos(LO-270), (F8-LY)/sin(LO-270));
+    }
+    
+}
 
 Autonomy::Autonomy()
 {
@@ -61,7 +90,7 @@ Autonomy::Autonomy()
 
 void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLeftLidar, Lidar *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
-              IMU *imu, MotorControl *motorController)
+              MotorControl *motorController, Localization *localization)
 {
     // Inject sensors
     this->frontLeftLidar = frontLeftLidar;
@@ -79,14 +108,14 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->backLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     
-    this->imu = imu;
-
     this->motorController = motorController;
+
+    this->localization = localization;
 }
 
 void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar, 
                     ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, 
-                    IMU *imu, MotorControl *motorController)
+                    MotorControl *motorController, Localization *localization)
 {
     // Inject sensors
     useAverage = true;
@@ -105,9 +134,9 @@ void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE>
     this->backLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
 
-    this->imu = imu;
-
     this->motorController = motorController;
+
+    this->localization = localization;
 }
 
 void Autonomy::Loop()
@@ -230,7 +259,7 @@ void Autonomy::search()
     // State logic (always run)
     activeSide = NONE;
 
-    // TODO MTK: Lidar that gets checked first has wierd delay issues. Yay integration
+    setLidarMaxRanges();
     bool flTrip = lidarGetsPing(FL);
     bool frTrip = lidarGetsPing(FR);
     bool brTrip = lidarGetsPing(BR);
@@ -308,8 +337,6 @@ void Autonomy::search()
     {
         state = ATTACK;
     }
-    
-    imuSetPos();
 }
 
 void Autonomy::lineAvoid()
@@ -380,6 +407,7 @@ void Autonomy::attack()
     }
 
     // State logic (always run)
+    setLidarMaxRanges();
     bool flTrip = lidarGetsPing(FL);
     bool frTrip = lidarGetsPing(FR);
     bool blTrip = lidarGetsPing(BL);
