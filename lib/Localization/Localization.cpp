@@ -33,7 +33,7 @@ void Localization::Loop()
     double ydif = posDif.deltaY;
 
     XYZ orientation = imu->GetOrientation();
-    omega = orientation.z;
+    omega = orientation.x;
     while (omega > 360)
     {
         omega -= 360;

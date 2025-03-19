@@ -50,11 +50,11 @@ XYZ IMU::GetAcceleration(){
 
 
 XYZ IMU::GetOrientation(){
-    bool res = bno.getEvent(&imu_event, Adafruit_BNO055::VECTOR_GYROSCOPE);
+    bool res = bno.getEvent(&imu_event);
 
-    float pos_x = imu_event.gyro.x;
-    float pos_y = imu_event.gyro.y;
-    float pos_z = imu_event.gyro.z;
+    float pos_x = imu_event.orientation.x;
+    float pos_y = imu_event.orientation.y;
+    float pos_z = imu_event.orientation.z;
 
 #ifdef PRINT_DEBUG
     /* Display the floating point data */
