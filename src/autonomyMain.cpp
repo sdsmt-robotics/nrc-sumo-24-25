@@ -16,6 +16,10 @@ void USART2_Handler(void)
 }
 #endif
 
+#ifdef DUEUSB
+  #define Serial SerialUSB
+#endif
+
 
 Autonomy controller;
 
