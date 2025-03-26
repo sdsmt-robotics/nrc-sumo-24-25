@@ -69,6 +69,7 @@ private:
     IMU *imu;
 
     MotorControl *motorController;
+    float motorSpeed = 0.1;
 
 
     void start();
@@ -77,7 +78,7 @@ private:
     void attack();
     void defend();
     void setMotorsWithCooldown(float omega, float vel, float yvel = 0);
-    bool lidarGetsPing(Corner corner);
+    int lidarGetsPing(Corner corner);
 public:
     Autonomy();
     ~Autonomy() {};
