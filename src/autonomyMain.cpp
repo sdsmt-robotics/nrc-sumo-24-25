@@ -12,7 +12,7 @@ USARTClass Serial4(USART2, USART2_IRQn, ID_USART2, &rx_buffer5, &tx_buffer5);
 
 void USART2_Handler(void)
 {
-  Serial4.IrqHandler();
+    Serial4.IrqHandler();
 }
 #endif
 
@@ -35,91 +35,96 @@ ColorSensor flColor(A1);
 ColorSensor brColor(A2);
 ColorSensor blColor(A3);
 
+IMU imu;
+
 TankDrive motors(1, 4, 2, 3);
 
 void setup() {
 #ifdef DUE
-  PIO_Configure(PIOB, PIO_PERIPH_A, PIO_PB20A_TXD2 | PIO_PB21A_RXD2, PIO_DEFAULT);
+    PIO_Configure(PIOB, PIO_PERIPH_A, PIO_PB20A_TXD2 | PIO_PB21A_RXD2, PIO_DEFAULT);
 #endif
 
-  Serial.begin(115200);
+    Serial.begin(115200);
 
-  while (!Serial) {}
-  
-  Serial.println("Serial Initailized!");
+    while (!Serial) {}
+    
+    Serial.println("Serial Initailized!");
 
-  frLidar.Init(Serial4);
-  flLidar.Init(Serial3);
-  brLidar.Init(Serial1);
-  blLidar.Init(Serial2);
+    frLidar.Init(Serial4);
+    flLidar.Init(Serial3);
+    brLidar.Init(Serial1);
+    blLidar.Init(Serial2);
 
-  Serial.println("Lidars Initailized!");
-
-
-  frColor.Init();
-  flColor.Init();
-  brColor.Init();
-  blColor.Init();
-
-  Serial.println("Color Sensors Initailized!");
-
-  canInit();
-  motors.Init();
-  motors.StopAll();
-
-  Serial.println("Motors Initailized!");
+    Serial.println("Lidars Initailized!");
 
 
-  //controller.Init(&flAverage, &frAverage, &blAverage, &brAverage,
-  //                &flColor, &frColor, &blColor, &brColor,
-  //                &motors);
+    frColor.Init();
+    flColor.Init();
+    brColor.Init();
+    blColor.Init();
 
-  controller.Init(&flLidar, &frLidar, &blLidar, &brLidar,
-                 &flColor, &frColor, &blColor, &brColor,
-                 &motors);
+    Serial.println("Color Sensors Initailized!");
 
-  Serial.println("Autonomy Init");
+    imu.Init();
+
+    Serial.println("IMU Initialized!");
+
+    canInit();
+    motors.Init();
+    motors.StopAll();
+
+    Serial.println("Motors Initailized!");
+
+
+    //controller.Init(&flAverage, &frAverage, &blAverage, &brAverage,
+    //                                &flColor, &frColor, &blColor, &brColor,
+    //                                &motors);
+
+    controller.Init(&flLidar, &frLidar, &blLidar, &brLidar,
+                    &flColor, &frColor, &blColor, &brColor,
+                    &imu, &motors);
+
+    Serial.println("Autonomy Init");
 }
 
 void loop() {
-  static long long int last = millis();
-  if (millis() - last > 100)
-  {
-    last = millis();
-    motors.KeepAlive(); 
-    //motors.SetMotors(0, 0.1);
+    static long long int last = millis();
+    if (millis() - last > 100)
+    {
+        last = millis();
+        motors.KeepAlive(); 
+        //motors.SetMotors(0, 0.1);
+        
+        // Serial.println(flColor.GetDigital());
+        // Serial.println(frColor.GetDigital());
+    }
+
+    // static long long int lidarLast = millis();
+    // if (millis() - lidarLast > 50)
+    // {
+    //     //int frVal = analogRead(A4);
+    //     //frVal = frVal > 720 ? 720 : frVal;
+    //     //frAverage.AddNumber(map(frVal, 0, 720, 0, 255));
+    //     //int flVal = analogRead(A5);
+    //     //flVal = flVal > 720 ? 720 : flVal;
+    //     //flAverage.AddNumber(map(flVal, 0, 720, 0, 255));
+
+    //     Serial.print(frLidar.ReadDistance());
+    //     Serial.print(" ");
+    //     Serial.print(flLidar.ReadDistance());
+    //     Serial.print(" ");
+    //     Serial.print(brLidar.ReadDistance());
+    //     Serial.print(" ");
+    //     Serial.println(blLidar.ReadDistance());
+
+    //     lidarLast = millis();
+    // }
     
-    // Serial.println(flColor.GetDigital());
-    // Serial.println(frColor.GetDigital());
-  }
-
-  // static long long int lidarLast = millis();
-  // if (millis() - lidarLast > 50)
-  // {
-  //   //int frVal = analogRead(A4);
-  //   //frVal = frVal > 720 ? 720 : frVal;
-  //   //frAverage.AddNumber(map(frVal, 0, 720, 0, 255));
-  //   //int flVal = analogRead(A5);
-  //   //flVal = flVal > 720 ? 720 : flVal;
-  //   //flAverage.AddNumber(map(flVal, 0, 720, 0, 255));
-
-  //   Serial.print(frLidar.ReadDistance());
-  //   Serial.print(" ");
-  //   Serial.print(flLidar.ReadDistance());
-  //   Serial.print(" ");
-  //   Serial.print(brLidar.ReadDistance());
-  //   Serial.print(" ");
-  //   Serial.println(blLidar.ReadDistance());
-
-  //   lidarLast = millis();
-  // }
-  
-  
-  static long long int lastController = millis();
-  if (millis() - lastController > 10)
-  {
-    lastController = millis();
-    controller.Loop();
-  }
-
+    
+    static long long int lastController = millis();
+    if (millis() - lastController > 10)
+    {
+        lastController = millis();
+        controller.Loop();
+    }
 }

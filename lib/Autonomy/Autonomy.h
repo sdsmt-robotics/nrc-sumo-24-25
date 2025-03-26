@@ -3,6 +3,7 @@
 #include "ColorSensor.h"
 #include "MotorControl.h"
 #include "Average.h"
+#include "IMU.h"
 
 #ifndef __AUTONOMY_H__
 #define __AUTONOMY_H__
@@ -65,7 +66,10 @@ private:
     ColorSensor *backLeftColor;
     ColorSensor *backRightColor;
 
+    IMU *imu;
+
     MotorControl *motorController;
+
 
     void start();
     void search();
@@ -80,11 +84,11 @@ public:
 
     void Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLeftLidar, Lidar *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
-              MotorControl *motorController);
+              IMU *imu, MotorControl *motorController);
 
     void Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
-              MotorControl *motorController);
+              IMU *imu, MotorControl *motorController);
 
     void Loop();
 };
