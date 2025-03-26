@@ -20,6 +20,7 @@ int averageLessThanDist(Average<AVERAGE_SIZE> &average)
     return (dist < MAX_LIDAR_DETECTION_RANGE) ? dist : 0;
 }
 
+
 int Autonomy::lidarGetsPing(Corner corner)
 {
     if (useAverage)
@@ -58,7 +59,7 @@ Autonomy::Autonomy()
 
 void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLeftLidar, Lidar *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
-              MotorControl *motorController)
+              IMU *imu, MotorControl *motorController)
 {
     // Inject sensors
     this->frontLeftLidar = frontLeftLidar;
@@ -75,11 +76,15 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->frontRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+    
+    this->imu = imu;
 
     this->motorController = motorController;
 }
 
-void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar, ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, MotorControl *motorController)
+void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar, 
+                    ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, 
+                    IMU *imu, MotorControl *motorController)
 {
     // Inject sensors
     useAverage = true;
@@ -97,6 +102,8 @@ void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE>
     this->frontRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+
+    this->imu = imu;
 
     this->motorController = motorController;
 }
