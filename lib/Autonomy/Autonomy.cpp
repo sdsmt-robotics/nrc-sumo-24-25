@@ -1,26 +1,27 @@
 #include "Autonomy.h"
 
-bool lidarLessThanDist(Lidar &lidar)  
+int lidarLessThanDist(Lidar &lidar)  
 {
     int dist = lidar.ReadDistance();
     if (dist < 0)
     {
-        return false;
+        return 0;
     }
-    return dist < MAX_LIDAR_DETECTION_RANGE;
+    return (dist < MAX_LIDAR_DETECTION_RANGE) ? dist : 0;
 }
 
-bool averageLessThanDist(Average<AVERAGE_SIZE> &average)
+int averageLessThanDist(Average<AVERAGE_SIZE> &average)
 {
     int dist = average.GetAvg();
     if (dist < 0)
     {
-        return false;
+        return 0;
     }
-    return dist < MAX_LIDAR_DETECTION_RANGE;
+    return (dist < MAX_LIDAR_DETECTION_RANGE) ? dist : 0;
 }
 
-bool Autonomy::lidarGetsPing(Corner corner)
+
+int Autonomy::lidarGetsPing(Corner corner)
 {
     if (useAverage)
     {
@@ -52,14 +53,13 @@ bool Autonomy::lidarGetsPing(Corner corner)
     }
 }
 
-
 Autonomy::Autonomy()
 {
 }
 
 void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLeftLidar, Lidar *backRightLidar,
               ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor,
-              MotorControl *motorController)
+              IMU *imu, MotorControl *motorController)
 {
     // Inject sensors
     this->frontLeftLidar = frontLeftLidar;
@@ -76,11 +76,15 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->frontRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+    
+    this->imu = imu;
 
     this->motorController = motorController;
 }
 
-void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar, ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, MotorControl *motorController)
+void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar, 
+                    ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, 
+                    IMU *imu, MotorControl *motorController)
 {
     // Inject sensors
     useAverage = true;
@@ -98,6 +102,8 @@ void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE>
     this->frontRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backLeftColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
     this->backRightColor->SetSensitivity(LINE_DETECTION_THRESHOLD);
+
+    this->imu = imu;
 
     this->motorController = motorController;
 }
@@ -296,7 +302,7 @@ void Autonomy::search()
     {
         state = LINE_AVOID;
     }
-    else if (lastSide == NONE && activeSide != NONE)
+    else if (activeSide != NONE)
     {
         state = ATTACK;
     }
@@ -370,30 +376,80 @@ void Autonomy::attack()
     }
 
     // State logic (always run)
-    bool flTrip = lidarGetsPing(FL);
-    bool frTrip = lidarGetsPing(FR);
-    bool blTrip = lidarGetsPing(BL);
-    bool brTrip = lidarGetsPing(BR);
+    int flTrip = lidarGetsPing(FL);
+    int frTrip = lidarGetsPing(FR);
+    int blTrip = lidarGetsPing(BL);
+    int brTrip = lidarGetsPing(BR);
 
-    if (activeSide == FRONT)
+    // If robot directly in front or back
+    if (flTrip && frTrip)
     {
-        setMotorsWithCooldown(0, 0.1);
+        activeSide = FRONT;
+        setMotorsWithCooldown(0, motorSpeed);
     }
-    else if (activeSide == BACK)
+    else if (blTrip && brTrip)
     {
-        setMotorsWithCooldown(180, 0.1);
+        activeSide = BACK;
+        setMotorsWithCooldown(180, motorSpeed);
     }
+    else if (blTrip || brTrip || frTrip || flTrip) {
 
+        if (frTrip)
+        {   
+            Serial.println("Front Right Tripped");
+            lastSide = RIGHT;
+        }
+        else if (flTrip)
+        {
+            Serial.println("Front Left Tripped");
+            lastSide = LEFT;
+        }
+        else if (blTrip)
+        {
+            // Flipped since other side
+            Serial.println("Back Left Tripped");
+            lastSide = RIGHT;
+        }
+        else if (brTrip)
+        {
+            // Flipped since other side
+            Serial.println("Back Right Tripped");
+            lastSide = LEFT;
+        }
+
+        int distanceToBot = max(max(blTrip, brTrip), max(flTrip, frTrip));
+        float omega = 0;
+
+        if (distanceToBot > MAX_LIDAR_DETECTION_RANGE) omega = 5;
+        else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/2) omega = 10;
+        else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/4) omega = 22.5;
+        else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/8) omega = 45;
+        else omega = 90;
+
+        // Flip depending on left/right
+        omega = (flTrip || brTrip) ? omega : -omega;
+        // Add 180 depending on front back
+        omega = (activeSide == BACK) ? omega + 180 : omega;
+        
+        setMotorsWithCooldown(omega, motorSpeed);
+    }
     // Change state logic
+    else
+    {
+        
+        activeSide = NONE;
+        state = SEARCH;
+    }
+
     if (false)
     {
         state = DEFEND;
     }
-    else if (!((blTrip && brTrip) || (frTrip && flTrip)))
-    {
-        activeSide = NONE;
-        state = SEARCH;
-    }
+    // else if (!(blTrip || brTrip || frTrip || flTrip))
+    // {
+    //     activeSide = NONE;
+    //     state = SEARCH;
+    // }
 }
 
 void Autonomy::defend()

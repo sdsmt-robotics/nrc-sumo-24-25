@@ -4,6 +4,10 @@
 Optical sensor(10);
 OpticalData data(0,0);
 
+#ifdef DUEUSB
+  #define Serial SerialUSB
+#endif
+
 void setup() {
   Serial.begin(115200);
 
