@@ -12,6 +12,8 @@ void setup() {
   Serial.begin(115200);
 
   sensor.Init();
+
+  Serial.println("Optical Initailized!");
 //   if (!flow.begin()) {
 //     Serial.println("Initialization of the flow sensor failed");
 //     while(1) { }
