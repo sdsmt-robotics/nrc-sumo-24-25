@@ -1,5 +1,6 @@
 #include "Localization.h"
 
+#define UNITS_PER_CM 229.7885
 
 Localization::Localization()
 {
@@ -29,8 +30,8 @@ void Localization::Reset()
 void Localization::Loop()
 {
     OpticalData posDif = optical->GetData();
-    double xdif = posDif.deltaX;
-    double ydif = posDif.deltaY;
+    double xdif = posDif.deltaX / UNITS_PER_CM;
+    double ydif = posDif.deltaY / UNITS_PER_CM;
 
     XYZ orientation = imu->GetOrientation();
     omega = orientation.x;
