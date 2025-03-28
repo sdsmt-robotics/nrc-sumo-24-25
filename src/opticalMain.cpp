@@ -11,6 +11,9 @@ OpticalData data(0,0);
 void setup() {
   Serial.begin(115200);
 
+  while (!Serial) {}
+  
+
   sensor.Init();
 
   Serial.println("Optical Initailized!");
