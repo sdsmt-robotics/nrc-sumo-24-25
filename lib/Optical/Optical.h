@@ -2,6 +2,12 @@
 #define __OPTICAL_H__
 #include "Bitcraze_PMW3901.h"
 
+#ifdef DUEUSB
+  #define Serial SerialUSB
+#endif
+
+
+
 struct OpticalData
 {
     int16_t deltaX = 0;

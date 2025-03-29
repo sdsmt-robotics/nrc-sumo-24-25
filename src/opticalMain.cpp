@@ -13,6 +13,7 @@ void setup() {
 
   while (!Serial) {}
   
+  Serial.println("Serial Initailized!");
 
   sensor.Init();
 
