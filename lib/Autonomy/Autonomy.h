@@ -68,6 +68,7 @@ private:
     ColorSensor *backRightColor;
 
     MotorControl *motorController;
+    float motorSpeed = 0.1;
 
     Localization *localization;
 
@@ -77,7 +78,7 @@ private:
     void attack();
     void defend();
     void setMotorsWithCooldown(float omega, float vel, float yvel = 0);
-    bool lidarGetsPing(Corner corner);
+    int lidarGetsPing(Corner corner);
     void setLidarMaxRanges();
 
     double backLidarRange = 4*FOOT;
