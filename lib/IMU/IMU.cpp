@@ -30,9 +30,9 @@ void IMU::Init(){
 XYZ IMU::GetAcceleration(){
     bool res = bno.getEvent(&imu_event, Adafruit_BNO055::VECTOR_ACCELEROMETER);
 
-    int pos_x = imu_event.acceleration.x;
-    int pos_y = imu_event.acceleration.y;
-    int pos_z = imu_event.acceleration.z;
+    float pos_x = imu_event.acceleration.x;
+    float pos_y = imu_event.acceleration.y;
+    float pos_z = imu_event.acceleration.z;
 
 #ifdef PRINT_DEBUG
     /* Display the floating point data */
@@ -50,11 +50,11 @@ XYZ IMU::GetAcceleration(){
 
 
 XYZ IMU::GetOrientation(){
-    bool res = bno.getEvent(&imu_event, Adafruit_BNO055::VECTOR_GYROSCOPE);
+    bool res = bno.getEvent(&imu_event);
 
-    int pos_x = imu_event.gyro.x;
-    int pos_y = imu_event.gyro.y;
-    int pos_z = imu_event.gyro.z;
+    float pos_x = imu_event.orientation.x;
+    float pos_y = imu_event.orientation.y;
+    float pos_z = imu_event.orientation.z;
 
 #ifdef PRINT_DEBUG
     /* Display the floating point data */
