@@ -22,45 +22,16 @@ struct OpticalData
     }
 };
 
-class Optical
+class OpticalSensor
 {
 private:
     int opticalPin = 10;
     Bitcraze_PMW3901 flow;
 public:
-    Optical(int opticalPin);
-    ~Optical();
+    OpticalSensor(int opticalPin);
+    ~OpticalSensor();
 
     void Init();
     OpticalData GetData();
 };
-
-Optical::Optical(int opticalPin): flow(opticalPin)
-{
-    this->opticalPin = opticalPin;
-}
-
-Optical::~Optical()
-{
-}
-
-inline void Optical::Init()
-{
-    // SPI.begin();
-    
-    if (!flow.begin()) {
-        Serial.println("Initialization of the flow sensor failed");
-        while(1) { }
-    }
-}
-
-inline OpticalData Optical::GetData()
-{
-    int16_t deltaX = 0;
-    int16_t deltaY = 0;
-    flow.readMotionCount(&deltaX, &deltaY);
-
-    // sensor.readMotion(deltaX, deltaY, gotMotion); 
-    return OpticalData(deltaX, deltaY);
-}
 #endif

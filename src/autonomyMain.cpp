@@ -40,9 +40,9 @@ ColorSensor flColor(A1);
 ColorSensor brColor(A2);
 ColorSensor blColor(A3);
 
-IMU imu;
+IMU imuSensor;
 
-Optical optical;
+OpticalSensor opticalSensor(34);
 
 Localization localization;
 
@@ -74,15 +74,15 @@ void setup() {
 
     Serial.println("Color Sensors Initailized!");
 
-    imu.Init();
+    imuSensor.Init();
 
     Serial.println("IMU Initialized!");
 
-    optical.Init(SPI);
+    opticalSensor.Init();
 
     Serial.println("Optical Sensor Initialized!");
 
-    localization.Init(&flColor, &frColor, &blColor, &brColor, &imu, &optical);
+    localization.Init(&flColor, &frColor, &blColor, &brColor, &imuSensor, &opticalSensor);
 
     Serial.println("Locailzation Initialized!");
 

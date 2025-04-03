@@ -6,7 +6,7 @@ Localization::Localization()
 {
 }
 
-void Localization::Init(ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, IMU *imu, Optical *optical)
+void Localization::Init(ColorSensor *frontLeftColor, ColorSensor *frontRightColor, ColorSensor *backLeftColor, ColorSensor *backRightColor, IMU *imu, OpticalSensor *optical)
 {
     this->frontLeftColor = frontLeftColor;
     this->frontRightColor = frontRightColor;

@@ -1,7 +1,7 @@
 #include "Optical.h"
 
 // Using digital pin 10 for chip select
-Optical sensor(34);
+OpticalSensor sensor(34);
 OpticalData data(0,0);
 
 #ifdef DUEUSB
