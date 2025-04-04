@@ -264,8 +264,8 @@ void Autonomy::search()
     bool brTrip = lidarGetsPing(BR);
     bool blTrip = lidarGetsPing(BL);
 
-    bool colorSensorDetects = frontRightColor->GetDigital() || frontLeftColor->GetDigital() || 
-                              backRightColor->GetDigital() || backLeftColor->GetDigital();
+    bool colorSensorDetects = false /*frontRightColor->GetDigital()*/  || frontLeftColor->GetDigital() || 
+                              backRightColor->GetDigital(); // || backLeftColor->GetDigital();
     
     // TODO MTK: IF both lidars drop at the same time it stops motors???
     if (flTrip || frTrip)
@@ -359,10 +359,10 @@ void Autonomy::lineAvoid()
     }
 
     // State logic (always run)
-    bool fr = frontRightColor->GetDigital();
+    bool fr = false; //frontRightColor->GetDigital();
     bool fl = frontLeftColor->GetDigital();
     bool br = backRightColor->GetDigital();
-    bool bl = backLeftColor->GetDigital();
+    bool bl = false; //backLeftColor->GetDigital();
     
     if (fr||fl)
     {
@@ -413,8 +413,8 @@ void Autonomy::attack()
     int brTrip = lidarGetsPing(BR);
 
     
-    bool colorSensorDetects = frontRightColor->GetDigital() || frontLeftColor->GetDigital() || 
-                              backRightColor->GetDigital() || backLeftColor->GetDigital();
+    bool colorSensorDetects = false /*frontRightColor->GetDigital()*/  || frontLeftColor->GetDigital() || 
+                              backRightColor->GetDigital(); // || backLeftColor->GetDigital();
     
 
     if (colorSensorDetects)
