@@ -315,11 +315,11 @@ void Autonomy::search()
     // Drive robot in appropriate direction
     if (lastSide == LEFT)
     {
-        setMotorsWithCooldown(-90, 0.1);
+        setMotorsWithCooldown(-90, motorSpeed);
     }
     else if (lastSide == RIGHT)
     {
-        setMotorsWithCooldown(90, 0.1);
+        setMotorsWithCooldown(90, motorSpeed);
     }
     else
     {
@@ -367,12 +367,12 @@ void Autonomy::lineAvoid()
     if (fr||fl)
     {
         Serial.println("Front Color");
-        setMotorsWithCooldown(0, -0.1);
+        setMotorsWithCooldown(0, -motorSpeed);
     }
     if (br||bl)
     {
         Serial.println("Back Color");
-        setMotorsWithCooldown(0, 0.1);
+        setMotorsWithCooldown(0, motorSpeed);
     }
     // setMotorsWithCooldown(0, 0);
 
