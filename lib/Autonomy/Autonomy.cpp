@@ -265,7 +265,7 @@ void Autonomy::search()
     bool blTrip = lidarGetsPing(BL);
 
     bool colorSensorDetects = frontRightColor->GetDigital() || frontLeftColor->GetDigital() || 
-                              backRightColor->GetDigital() || backLeftColor->GetDigital();
+                              backRightColor->GetDigital(); // || backLeftColor->GetDigital();
     
     // TODO MTK: IF both lidars drop at the same time it stops motors???
     if (flTrip || frTrip)
@@ -315,11 +315,11 @@ void Autonomy::search()
     // Drive robot in appropriate direction
     if (lastSide == LEFT)
     {
-        setMotorsWithCooldown(-90, 0.1);
+        setMotorsWithCooldown(-90, motorSpeed);
     }
     else if (lastSide == RIGHT)
     {
-        setMotorsWithCooldown(90, 0.1);
+        setMotorsWithCooldown(90, motorSpeed);
     }
     else
     {
@@ -362,17 +362,17 @@ void Autonomy::lineAvoid()
     bool fr = frontRightColor->GetDigital();
     bool fl = frontLeftColor->GetDigital();
     bool br = backRightColor->GetDigital();
-    bool bl = backLeftColor->GetDigital();
+    bool bl = false; //backLeftColor->GetDigital();
     
     if (fr||fl)
     {
         Serial.println("Front Color");
-        setMotorsWithCooldown(0, -0.1);
+        setMotorsWithCooldown(0, -motorSpeed);
     }
     if (br||bl)
     {
         Serial.println("Back Color");
-        setMotorsWithCooldown(0, 0.1);
+        setMotorsWithCooldown(0, motorSpeed);
     }
     // setMotorsWithCooldown(0, 0);
 
@@ -414,7 +414,7 @@ void Autonomy::attack()
 
     
     bool colorSensorDetects = frontRightColor->GetDigital() || frontLeftColor->GetDigital() || 
-                              backRightColor->GetDigital() || backLeftColor->GetDigital();
+                              backRightColor->GetDigital(); // || backLeftColor->GetDigital();
     
 
     if (colorSensorDetects)
