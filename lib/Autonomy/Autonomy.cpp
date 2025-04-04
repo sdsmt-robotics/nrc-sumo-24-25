@@ -110,6 +110,10 @@ void Autonomy::Init(Lidar *frontLeftLidar, Lidar *frontRightLidar, Lidar *backLe
     this->motorController = motorController;
 
     this->localization = localization;
+    pinMode(53, INPUT); // estop
+    pinMode(51, OUTPUT); // onboard LEDs
+    pinMode(33, OUTPUT);
+    startMilis = millis();
 }
 
 void Autonomy::Init(Average<AVERAGE_SIZE> *frontLeftLidar, Average<AVERAGE_SIZE> *frontRightLidar, Average<AVERAGE_SIZE> *backLeftLidar, Average<AVERAGE_SIZE> *backRightLidar, 
@@ -147,30 +151,38 @@ void Autonomy::Loop()
         lastState = state;
     }
 
-    switch (state)
-    {
-    case START:
-        start();
-        break;
+    if(!digitalRead(53)){
+        state = START;
+        startMilis = millis();
+        motorController->StopAll();
+    }
+    else{
+        switch (state)
+        {
+        case START:
+            start();
+            break;
 
-    case SEARCH:
-        search();
-        break;
+        case SEARCH:
+            search();
+            break;
 
-    case LINE_AVOID:
-        lineAvoid();
-        break;
+        case LINE_AVOID:
+            // lineAvoid();
+            search();
+            break;
 
-    case ATTACK:
-        attack();
-        break;
+        case ATTACK:
+            attack();
+            break;
 
-    case DEFEND:
-        defend();
-        break;
+        case DEFEND:
+            defend();
+            break;
 
-    default:
-        break;
+        default:
+            break;
+        }
     }
 }
 
@@ -198,33 +210,47 @@ void Autonomy::start()
     // State logic (always run)
     // TODO MTK: What needs to be done at start?
     // For now I just move directly to search after a delay
-    static int startMilis = millis();
-    int elapsedMilis = millis() - startMilis;
+    long long int elapsedMilis = millis() - startMilis;
 
     static bool said4 = false;
     static bool said3 = false;
     static bool said2 = false;
     static bool said1 = false;
 
+    if(elapsedMilis < 2){
+        said4 = false;
+        said3 = false;
+        said2 = false;
+        said1 = false;
+        
+    }
     if (elapsedMilis > 1000 && !said4)
     {
         Serial.println("4");
         said4 = true;
+        digitalWrite(33, HIGH);
+        digitalWrite(51, LOW);
     }
     if (elapsedMilis > 2000 && !said3)
     {
         Serial.println("3");
         said3 = true;
+        digitalWrite(33, LOW);
+        digitalWrite(51, HIGH);
     }
     if (elapsedMilis > 3000 && !said2)
     {
         Serial.println("2");
         said2 = true;
+        digitalWrite(33, HIGH);
+        digitalWrite(51, HIGH);
     }
     if (elapsedMilis > 4000 && !said1)
     {
         Serial.println("1");
         said1 = true;
+        digitalWrite(33, LOW);
+        digitalWrite(51, HIGH);
     }
 
     // Change state logic
@@ -258,7 +284,7 @@ void Autonomy::search()
     // State logic (always run)
     activeSide = NONE;
 
-    setLidarMaxRanges();
+    // setLidarMaxRanges();
     bool flTrip = lidarGetsPing(FL);
     bool frTrip = lidarGetsPing(FR);
     bool brTrip = lidarGetsPing(BR);
@@ -328,11 +354,12 @@ void Autonomy::search()
     
     
     // Change state logic
-    if (colorSensorDetects)
-    {
-        state = LINE_AVOID;
-    }
-    else if (activeSide != NONE)
+    // if (colorSensorDetects)
+    // {
+    //     state = LINE_AVOID;
+    // }
+    // else 
+    if (activeSide != NONE)
     {
         state = ATTACK;
     }
@@ -406,7 +433,7 @@ void Autonomy::attack()
     }
 
     // State logic (always run)
-    setLidarMaxRanges();
+    // setLidarMaxRanges();
     int flTrip = lidarGetsPing(FL);
     int frTrip = lidarGetsPing(FR);
     int blTrip = lidarGetsPing(BL);
@@ -417,41 +444,48 @@ void Autonomy::attack()
                               backRightColor->GetDigital(); // || backLeftColor->GetDigital();
     
 
-    if (colorSensorDetects)
-    {
-        state = LINE_AVOID;
-    }
+    // if (colorSensorDetects)
+    // {
+    //     state = LINE_AVOID;
+    // }
     // If robot directly in front or back
-    else if (flTrip && frTrip)
+    // else 
+    if (flTrip && frTrip)
     {
         activeSide = FRONT;
-        setMotorsWithCooldown(0, motorSpeed);
+        setMotorsWithCooldown(180, motorSpeed);
+        Serial.println("front trip");
     }
     else if (blTrip && brTrip)
     {
         activeSide = BACK;
-        setMotorsWithCooldown(180, motorSpeed);
+        setMotorsWithCooldown(0, motorSpeed);
+        Serial.println("back trip");
     }
     else if (blTrip || brTrip || frTrip || flTrip) {
 
         if (frTrip)
         {   
+            activeSide = FRONT;
             Serial.println("Front Right Tripped");
             lastSide = RIGHT;
         }
         else if (flTrip)
         {
+            activeSide = FRONT;
             Serial.println("Front Left Tripped");
             lastSide = LEFT;
         }
         else if (blTrip)
         {
+            activeSide = BACK;
             // Flipped since other side
             Serial.println("Back Left Tripped");
             lastSide = RIGHT;
         }
         else if (brTrip)
         {
+            activeSide = BACK;
             // Flipped since other side
             Serial.println("Back Right Tripped");
             lastSide = LEFT;
@@ -460,16 +494,18 @@ void Autonomy::attack()
         int distanceToBot = max(max(blTrip, brTrip), max(flTrip, frTrip));
         float omega = 0;
 
-        if (distanceToBot > MAX_LIDAR_DETECTION_RANGE) omega = 5;
-        else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/2) omega = 10;
-        else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/4) omega = 22.5;
-        else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/8) omega = 45;
-        else omega = 90;
+        // if (distanceToBot > MAX_LIDAR_DETECTION_RANGE) omega = 5;
+        // else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/2) omega = 10;
+        // else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/4) omega = 22.5;
+        // else if (distanceToBot > MAX_LIDAR_DETECTION_RANGE/8) omega = 45;
+        // else omega = 90;
+
+        omega = 90;
 
         // Flip depending on left/right
         omega = (flTrip || brTrip) ? omega : -omega;
         // Add 180 depending on front back
-        omega = (activeSide == BACK) ? omega + 180 : omega;
+        omega = (activeSide == BACK) ? omega  : omega+ 180;
         
         setMotorsWithCooldown(omega, motorSpeed);
     }

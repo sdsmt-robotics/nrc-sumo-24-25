@@ -46,7 +46,7 @@ OpticalSensor opticalSensor(34);
 
 Localization localization;
 
-TankDrive motors(1, 4, 2, 3);
+TankDrive motors(3, 4, 1, 2);
 
 void setup() {
 #ifdef DUE
@@ -55,13 +55,13 @@ void setup() {
 
     Serial.begin(115200);
 
-    while (!Serial) {}
+    // while (!Serial) {}
     
     Serial.println("Serial Initailized!");
 
-    frLidar.Init(Serial4);
+    frLidar.Init(Serial1);
     flLidar.Init(Serial3);
-    brLidar.Init(Serial1);
+    brLidar.Init(Serial4);
     blLidar.Init(Serial2);
 
     Serial.println("Lidars Initailized!");
@@ -74,7 +74,7 @@ void setup() {
 
     Serial.println("Color Sensors Initailized!");
 
-    imuSensor.Init();
+    // imuSensor.Init();
 
     Serial.println("IMU Initialized!");
 
@@ -110,7 +110,7 @@ void loop() {
     {
         last = millis();
         motors.KeepAlive(); 
-        //motors.SetMotors(0, 0.1);
+        // motors.SetMotors(0, 0.1);
         
         // Serial.println(flColor.GetDigital());
         // Serial.println(frColor.GetDigital());

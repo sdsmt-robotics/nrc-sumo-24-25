@@ -31,6 +31,7 @@ void Lidar::Init(HardwareSerial &serial)
 
 int Lidar::ReadDistance()
 {
+    tfmP.externalTrigger();
     int dist = tfmP.getDistance();
     // Serial.print(" (");
     // Serial.print(tfmP.getRecentSignalStrength());

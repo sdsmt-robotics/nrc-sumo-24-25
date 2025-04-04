@@ -49,7 +49,7 @@ private:
     State lastState = START;
 
     Side activeSide = NONE;
-    Side lastSide = NONE;
+    Side lastSide = LEFT;
 
     Lidar *frontLeftLidar; 
     Lidar *frontRightLidar;
@@ -68,7 +68,7 @@ private:
     ColorSensor *backRightColor;
 
     MotorControl *motorController;
-    float motorSpeed = 0.1;
+    float motorSpeed = 0.15;
 
     Localization *localization;
 
@@ -80,9 +80,10 @@ private:
     void setMotorsWithCooldown(float omega, float vel, float yvel = 0);
     int lidarGetsPing(Corner corner);
     void setLidarMaxRanges();
+    long long int startMilis;
 
-    double backLidarRange = 4*FOOT;
-    double frontLidarRange = 4*FOOT;
+    double backLidarRange = 2.5*FOOT;
+    double frontLidarRange = 2.5*FOOT;
 public:
     Autonomy();
     ~Autonomy() {};
