@@ -21,6 +21,13 @@ void USART2_Handler(void)
   #define Serial SerialUSB
 #endif
 
+#define SPEED .15
+
+#define ENABLE_PIN 5 // 26
+#define DRIVE_FORWARD_PIN 6 // 27
+#define DRIVE_BACKWARD_PIN 7 // 14
+#define DRIVE_LEFT_PIN 8 // 12
+#define DRIVE_RIGHT_PIN 9 // 13
 
 Autonomy controller;
 
@@ -102,9 +109,16 @@ void setup() {
                     &motors, &localization);
 
     Serial.println("Autonomy Init");
+
+    pinMode(ENABLE_PIN, INPUT);
+    pinMode(DRIVE_FORWARD_PIN, INPUT);
+    pinMode(DRIVE_BACKWARD_PIN, INPUT);
+    pinMode(DRIVE_LEFT_PIN, INPUT);
+    pinMode(DRIVE_RIGHT_PIN, INPUT);
 }
 
 void loop() {
+
     static long long int last = millis();
     if (millis() - last > 100)
     {
@@ -116,32 +130,97 @@ void loop() {
         // Serial.println(frColor.GetDigital());
     }
 
-    // static long long int lidarLast = millis();
-    // if (millis() - lidarLast > 50)
-    // {
-    //     //int frVal = analogRead(A4);
-    //     //frVal = frVal > 720 ? 720 : frVal;
-    //     //frAverage.AddNumber(map(frVal, 0, 720, 0, 255));
-    //     //int flVal = analogRead(A5);
-    //     //flVal = flVal > 720 ? 720 : flVal;
-    //     //flAverage.AddNumber(map(flVal, 0, 720, 0, 255));
-
-    //     Serial.print(frLidar.ReadDistance());
-    //     Serial.print(" ");
-    //     Serial.print(flLidar.ReadDistance());
-    //     Serial.print(" ");
-    //     Serial.print(brLidar.ReadDistance());
-    //     Serial.print(" ");
-    //     Serial.println(blLidar.ReadDistance());
-
-    //     lidarLast = millis();
-    // }
-    
-    
-    static long long int lastController = millis();
-    if (millis() - lastController > 10)
+    if (digitalRead(ENABLE_PIN) == HIGH)
     {
-        lastController = millis();
-        controller.Loop();
+        bool forward = digitalRead(DRIVE_FORWARD_PIN) == HIGH;
+        bool backward = digitalRead(DRIVE_BACKWARD_PIN) == HIGH;
+        bool left = digitalRead(DRIVE_LEFT_PIN) == HIGH;
+        bool right = digitalRead(DRIVE_RIGHT_PIN) == HIGH;
+
+        Serial.print(forward);
+        Serial.print(" ");
+        Serial.print(backward);
+        Serial.print(" ");
+        Serial.print(left);
+        Serial.print(" ");
+        Serial.println(right);
+
+        if ((forward && backward) || (left && right))
+        {
+            motors.SetMotors(0, 0);
+        }
+        else if (forward && left)
+        {
+            motors.SetMotors(-25, SPEED);
+        }
+        else if (forward && right)
+        {
+            motors.SetMotors(25, SPEED);
+        }
+        else if (backward && left)
+        {
+            motors.SetMotors(25, -SPEED);
+        }
+        else if (backward && right)
+        {
+            motors.SetMotors(-25, -SPEED);
+        }
+        else if (forward)
+        {
+            motors.SetMotors(0, SPEED);
+            Serial.println("Forward");
+        }
+        else if (backward)
+        {
+            motors.SetMotors(0, -SPEED);
+            Serial.println("Backward");
+        }
+        else if (left)
+        {
+            motors.SetMotors(-90, SPEED);
+            Serial.println("Left");
+        }
+        else if (right)
+        {
+            motors.SetMotors(90, SPEED);
+            Serial.println("Right");
+        }
+        else
+        {
+            motors.SetMotors(0, 0);
+            Serial.println("Stop");
+        }
+    }
+    else
+    {
+    
+        // static long long int lidarLast = millis();
+        // if (millis() - lidarLast > 50)
+        // {
+        //     //int frVal = analogRead(A4);
+        //     //frVal = frVal > 720 ? 720 : frVal;
+        //     //frAverage.AddNumber(map(frVal, 0, 720, 0, 255));
+        //     //int flVal = analogRead(A5);
+        //     //flVal = flVal > 720 ? 720 : flVal;
+        //     //flAverage.AddNumber(map(flVal, 0, 720, 0, 255));
+    
+        //     Serial.print(frLidar.ReadDistance());
+        //     Serial.print(" ");
+        //     Serial.print(flLidar.ReadDistance());
+        //     Serial.print(" ");
+        //     Serial.print(brLidar.ReadDistance());
+        //     Serial.print(" ");
+        //     Serial.println(blLidar.ReadDistance());
+    
+        //     lidarLast = millis();
+        // }
+        
+        
+        static long long int lastController = millis();
+        if (millis() - lastController > 10)
+        {
+            lastController = millis();
+            controller.Loop();
+        }
     }
 }
